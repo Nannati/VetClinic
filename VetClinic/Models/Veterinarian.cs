@@ -1,0 +1,29 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VetClinic.Models
+{
+    // A vet working at the clinic. Each vet is linked to a login account (role "Veteriner").
+    public class Veterinarian
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public string UserId { get; set; } = string.Empty;
+        public ApplicationUser? User { get; set; }
+
+        [StringLength(50)]
+        [Display(Name = "Unvan")]
+        public string? Title { get; set; }
+
+        [StringLength(1000)]
+        [Display(Name = "Hakkında")]
+        public string? Bio { get; set; }
+
+        // Many-to-many: a vet has several specialties and offers several services.
+        public ICollection<Specialty> Specialties { get; set; } = new List<Specialty>();
+        public ICollection<ClinicService> Services { get; set; } = new List<ClinicService>();
+
+        public ICollection<VetAvailability> Availabilities { get; set; } = new List<VetAvailability>();
+        public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+    }
+}
