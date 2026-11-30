@@ -28,6 +28,22 @@ VetClinic, ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve 
 - **Veteriner:** Kendi randevularını onaylar veya reddeder, muayene notu girer
 - **Üye (hayvan sahibi):** Evcil hayvanlarını yönetir, randevu alır
 
+## Kurulum ve Çalıştırma
+
+1. Visual Studio 2026 ile `VetClinic.slnx` dosyasını açın ve **F5** ile çalıştırın.
+2. Uygulama ilk açılışta veritabanını (`VetClinicDb`, SQL Server LocalDB) migration ile otomatik oluşturur ve örnek verileri ekler.
+
+## Test Hesapları
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| Admin | b231200574@sakarya.edu.tr | sau |
+| Veteriner | ayse.yilmaz@vetclinic.com | vet123 |
+| Veteriner | mehmet.kaya@vetclinic.com | vet123 |
+| Üye | uye@vetclinic.com | uye123 |
+
+Örnek üyenin "Pamuk" adında bir kedisi ve iki aşı kaydı vardır.
+
 ## Kullanılan Teknolojiler
 
 - ASP.NET Core MVC (.NET 10 LTS), C#
