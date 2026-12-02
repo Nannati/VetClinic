@@ -10,15 +10,15 @@ namespace VetClinic.Models
         public int AppointmentId { get; set; }
         public Appointment? Appointment { get; set; }
 
-        [Required, StringLength(500)]
+        [Required(ErrorMessage = "{0} zorunludur."), StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Teşhis")]
         public string Diagnosis { get; set; } = string.Empty;
 
-        [StringLength(1000)]
+        [StringLength(1000, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Tedavi")]
         public string? Treatment { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(2000, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Notlar")]
         public string? Notes { get; set; }
 

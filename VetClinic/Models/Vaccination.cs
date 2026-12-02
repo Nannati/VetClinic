@@ -10,7 +10,7 @@ namespace VetClinic.Models
         public int PetId { get; set; }
         public Pet? Pet { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "{0} zorunludur."), StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Aşı Adı")]
         public string VaccineName { get; set; } = string.Empty;
 
@@ -20,7 +20,7 @@ namespace VetClinic.Models
         [Display(Name = "Sonraki Doz Tarihi")]
         public DateOnly? NextDoseDate { get; set; }
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Not")]
         public string? Notes { get; set; }
     }

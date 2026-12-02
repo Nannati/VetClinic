@@ -1,0 +1,30 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var cards = new (string Label, int Value, string Color)[]
+    {
+        ("Bekleyen Randevu", Model.PendingAppointmentCount, "warning"),
+        ("Bugünkü Randevu", Model.TodayAppointmentCount, "primary"),
+        ("Veteriner Hekim", Model.VeterinarianCount, "success"),
+        ("Üye", Model.MemberCount, "info"),
+        ("Evcil Hayvan", Model.PetCount, "secondary"),
+        ("Hizmet", Model.ServiceCount, "dark"),
+        ("Uzmanlık Alanı", Model.SpecialtyCount, "dark")
+    };
+}
+
+<h1 class="h3 mb-4">Genel Bakış</h1>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3">
+    @foreach (var card in cards)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm border-start border-4 border-@card.Color">
+                <div class="card-body">
+                    <div class="text-muted small">@card.Label</div>
+                    <div class="fs-2 fw-semibold">@card.Value</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

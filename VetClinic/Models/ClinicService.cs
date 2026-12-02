@@ -7,11 +7,11 @@ namespace VetClinic.Models
     {
         public int Id { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "{0} zorunludur."), StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Hizmet Adı")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Açıklama")]
         public string? Description { get; set; }
 

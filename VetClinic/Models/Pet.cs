@@ -11,15 +11,15 @@ namespace VetClinic.Models
         public string OwnerId { get; set; } = string.Empty;
         public ApplicationUser? Owner { get; set; }
 
-        [Required, StringLength(50)]
+        [Required(ErrorMessage = "{0} zorunludur."), StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Adı")]
         public string Name { get; set; } = string.Empty;
 
-        [Required, StringLength(50)]
+        [Required(ErrorMessage = "{0} zorunludur."), StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Türü")]
         public string Species { get; set; } = string.Empty;
 
-        [StringLength(50)]
+        [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Irkı")]
         public string? Breed { get; set; }
 
@@ -30,7 +30,7 @@ namespace VetClinic.Models
         [Display(Name = "Kilo (kg)")]
         public decimal WeightKg { get; set; }
 
-        [StringLength(260)]
+        [StringLength(260, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Fotoğraf")]
         public string? PhotoPath { get; set; }
 

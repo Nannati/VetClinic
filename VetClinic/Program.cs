@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
 using VetClinic.Models;
+using VetClinic.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,7 +28,18 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Turkish versions of the built-in model binding messages (e.g. text typed into a number field).
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustBeANumberAccessor(field => $"{field} alanına geçerli bir sayı girin.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} için geçerli değil.");
+    messages.SetValueMustNotBeNullAccessor(field => $"{field} zorunludur.");
+    messages.SetMissingBindRequiredValueAccessor(field => $"{field} zorunludur.");
+});
+
+// Service layer: business rules shared by MVC pages, the REST API and MCP tools.
+builder.Services.AddScoped<ICatalogService, CatalogService>();
 
 var app = builder.Build();
 
@@ -47,11 +59,23 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Fixed culture so decimals are always read and shown with a dot (750.00),
+// whatever the Windows language of the computer running the app is.
+app.UseRequestLocalization("en-US");
+
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Area route first, e.g. /Admin/Services/Edit/3
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

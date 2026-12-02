@@ -33,11 +33,11 @@ namespace VetClinic.Models
         [Display(Name = "Durum")]
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Sahibin Notu")]
         public string? OwnerNote { get; set; }
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
         [Display(Name = "Red Nedeni")]
         public string? RejectionReason { get; set; }
 
