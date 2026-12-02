@@ -15,30 +15,30 @@ namespace VetClinic.Models
         public int ClinicServiceId { get; set; }
         public ClinicService? ClinicService { get; set; }
 
-        [Display(Name = "Başlangıç")]
+        [Display(Name = "Start")]
         public DateTime StartTime { get; set; }
 
         // StartTime + DurationMinutes. Stored so overlap checks are simple queries.
-        [Display(Name = "Bitiş")]
+        [Display(Name = "End")]
         public DateTime EndTime { get; set; }
 
         // Copied from the service when booking, so later price or duration
         // changes do not alter past appointments.
-        [Display(Name = "Süre (dakika)")]
+        [Display(Name = "Duration (minutes)")]
         public int DurationMinutes { get; set; }
 
-        [Display(Name = "Ücret (₺)")]
+        [Display(Name = "Price (₺)")]
         public decimal Price { get; set; }
 
-        [Display(Name = "Durum")]
+        [Display(Name = "Status")]
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
-        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Sahibin Notu")]
+        [StringLength(500, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Owner's Note")]
         public string? OwnerNote { get; set; }
 
-        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Red Nedeni")]
+        [StringLength(500, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Rejection Reason")]
         public string? RejectionReason { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;

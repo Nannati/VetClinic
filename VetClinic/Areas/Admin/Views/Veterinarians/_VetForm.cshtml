@@ -1,0 +1,50 @@
+@model VetEditViewModel
+@{
+    var specialties = (List<Specialty>)ViewBag.Specialties;
+    var services = (List<ClinicService>)ViewBag.Services;
+}
+@* Fields shared by Create and Edit. *@
+
+<div class="row">
+    <div class="col-sm-8 mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" placeholder="Vet." />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Bio" class="form-label"></label>
+    <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Bio" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <fieldset class="col-sm-6 mb-3">
+        <legend class="fs-6">Specialties</legend>
+        @foreach (var s in specialties)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SpecialtyIds" value="@s.Id" id="specialty-@s.Id"
+                       checked="@Model.SpecialtyIds.Contains(s.Id)" />
+                <label class="form-check-label" for="specialty-@s.Id">@s.Name</label>
+            </div>
+        }
+    </fieldset>
+    <fieldset class="col-sm-6 mb-3">
+        <legend class="fs-6">Services Offered</legend>
+        @foreach (var s in services)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="ServiceIds" value="@s.Id" id="service-@s.Id"
+                       checked="@Model.ServiceIds.Contains(s.Id)" />
+                <label class="form-check-label" for="service-@s.Id">@s.Name @(s.IsActive ? "" : "(Inactive)")</label>
+            </div>
+        }
+    </fieldset>
+</div>

@@ -6,7 +6,7 @@ using VetClinic.Services;
 
 namespace VetClinic.Areas.Admin.Controllers
 {
-    // CRUD pages for vet specialties (küçük hayvan, egzotik hayvan, cerrahi...).
+    // CRUD pages for vet specialties (small animals, exotic animals, surgery...).
     [Area("Admin")]
     [Authorize(Roles = Roles.Admin)]
     public class SpecialtiesController(ICatalogService catalog) : Controller
@@ -35,7 +35,7 @@ namespace VetClinic.Areas.Admin.Controllers
                 return View(specialty);
             }
 
-            TempData["Success"] = $"\"{specialty.Name}\" uzmanlık alanı eklendi.";
+            TempData["Success"] = $"\"{specialty.Name}\" was added.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -47,7 +47,7 @@ namespace VetClinic.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name")] Specialty specialty)
+        public async Task<IActionResult> Edit([FromRoute] int id, [Bind("Id,Name")] Specialty specialty)
         {
             if (id != specialty.Id)
                 return BadRequest();
@@ -62,7 +62,7 @@ namespace VetClinic.Areas.Admin.Controllers
                 return View(specialty);
             }
 
-            TempData["Success"] = $"\"{specialty.Name}\" uzmanlık alanı güncellendi.";
+            TempData["Success"] = $"\"{specialty.Name}\" was updated.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -78,7 +78,7 @@ namespace VetClinic.Areas.Admin.Controllers
         {
             var result = await catalog.DeleteSpecialtyAsync(id);
             if (result.Succeeded)
-                TempData["Success"] = "Uzmanlık alanı silindi.";
+                TempData["Success"] = "Specialty deleted.";
             else
                 TempData["Error"] = result.Error;
 

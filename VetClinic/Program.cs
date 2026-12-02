@@ -30,16 +30,18 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews(options =>
 {
-    // Turkish versions of the built-in model binding messages (e.g. text typed into a number field).
+    // Short versions of the built-in model binding messages (e.g. text typed into a number field).
     var messages = options.ModelBindingMessageProvider;
-    messages.SetValueMustBeANumberAccessor(field => $"{field} alanına geçerli bir sayı girin.");
-    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} için geçerli değil.");
-    messages.SetValueMustNotBeNullAccessor(field => $"{field} zorunludur.");
-    messages.SetMissingBindRequiredValueAccessor(field => $"{field} zorunludur.");
+    messages.SetValueMustBeANumberAccessor(field => $"Enter a valid number for {field}.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' is not valid for {field}.");
+    messages.SetValueMustNotBeNullAccessor(field => $"{field} is required.");
+    messages.SetMissingBindRequiredValueAccessor(field => $"{field} is required.");
 });
 
 // Service layer: business rules shared by MVC pages, the REST API and MCP tools.
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
+builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
 
 var app = builder.Build();
 

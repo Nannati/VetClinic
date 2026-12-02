@@ -1,0 +1,26 @@
+using VetClinic.Models;
+
+namespace VetClinic.Services
+{
+    // The vet details an admin can create or edit.
+    public record VeterinarianInput(
+        string FullName,
+        string? Title,
+        string? Bio,
+        List<int> SpecialtyIds,
+        List<int> ServiceIds);
+
+    public interface IVeterinarianService
+    {
+        Task<List<Veterinarian>> GetAllAsync();
+        Task<Veterinarian?> GetAsync(int id);
+
+        // VetId is only meaningful when Result.Succeeded is true.
+        Task<(ServiceResult Result, int VetId)> CreateAsync(string email, string password, VeterinarianInput input);
+        Task<ServiceResult> UpdateAsync(int id, VeterinarianInput input);
+        Task<ServiceResult> DeleteAsync(int id);
+
+        Task<ServiceResult> AddAvailabilityAsync(int vetId, DayOfWeek day, TimeOnly start, TimeOnly end);
+        Task<ServiceResult> DeleteAvailabilityAsync(int vetId, int availabilityId);
+    }
+}

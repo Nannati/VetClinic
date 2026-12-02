@@ -1,9 +1,9 @@
 @model Specialty
 @{
-    ViewData["Title"] = "Uzmanlık Alanını Düzenle";
+    ViewData["Title"] = "Edit Specialty";
 }
 
-<h1 class="h3 mb-3">Uzmanlık Alanını Düzenle</h1>
+<h1 class="h3 mb-3">Edit Specialty</h1>
 
 <div class="card shadow-sm">
     <div class="card-body">
@@ -14,8 +14,8 @@
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Kaydet</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
         </form>
     </div>
 </div>

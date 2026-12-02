@@ -23,7 +23,7 @@ namespace VetClinic.Data
             await db.Database.MigrateAsync();
 
             await SeedRolesAsync(roleManager);
-            await CreateUserAsync(userManager, AdminEmail, AdminPassword, "Sistem Yöneticisi", Roles.Admin);
+            await CreateUserAsync(userManager, AdminEmail, AdminPassword, "System Administrator", Roles.Admin);
 
             await SeedClinicAsync(db);
             await SeedServicesAndSpecialtiesAsync(db);
@@ -79,7 +79,7 @@ namespace VetClinic.Data
 
             var clinic = new Clinic
             {
-                Name = "Pati Veteriner Kliniği",
+                Name = "Pati Veterinary Clinic",
                 Address = "Serdivan, Sakarya",
                 Phone = "0264 000 00 00"
             };
@@ -104,20 +104,20 @@ namespace VetClinic.Data
             if (!await db.ClinicServices.AnyAsync())
             {
                 db.ClinicServices.AddRange(
-                    new ClinicService { Name = "Genel Muayene", DurationMinutes = 30, Price = 750, Description = "Genel sağlık kontrolü" },
-                    new ClinicService { Name = "Aşı Uygulaması", DurationMinutes = 15, Price = 500, Description = "Karma, kuduz ve diğer aşılar" },
-                    new ClinicService { Name = "Kısırlaştırma", DurationMinutes = 120, Price = 4500, Description = "Kısırlaştırma operasyonu" },
-                    new ClinicService { Name = "Diş Temizliği", DurationMinutes = 60, Price = 2000, Description = "Diş taşı temizliği" },
-                    new ClinicService { Name = "Tıraş ve Bakım", DurationMinutes = 45, Price = 900, Description = "Tüy kesimi, banyo ve tırnak bakımı" });
+                    new ClinicService { Name = "General Examination", DurationMinutes = 30, Price = 750, Description = "General health check" },
+                    new ClinicService { Name = "Vaccination", DurationMinutes = 15, Price = 500, Description = "Combination, rabies and other vaccines" },
+                    new ClinicService { Name = "Spaying and Neutering", DurationMinutes = 120, Price = 4500, Description = "Spaying or neutering operation" },
+                    new ClinicService { Name = "Dental Cleaning", DurationMinutes = 60, Price = 2000, Description = "Tartar removal" },
+                    new ClinicService { Name = "Grooming", DurationMinutes = 45, Price = 900, Description = "Haircut, bath and nail care" });
             }
 
             if (!await db.Specialties.AnyAsync())
             {
                 db.Specialties.AddRange(
-                    new Specialty { Name = "Küçük Hayvan" },
-                    new Specialty { Name = "Egzotik Hayvan" },
-                    new Specialty { Name = "Cerrahi" },
-                    new Specialty { Name = "Dermatoloji" });
+                    new Specialty { Name = "Small Animals" },
+                    new Specialty { Name = "Exotic Animals" },
+                    new Specialty { Name = "Surgery" },
+                    new Specialty { Name = "Dermatology" });
             }
 
             await db.SaveChangesAsync();
@@ -136,10 +136,10 @@ namespace VetClinic.Data
             var vet1 = new Veterinarian
             {
                 UserId = user1.Id,
-                Title = "Vet. Hek.",
-                Bio = "Küçük hayvan hekimliği ve cerrahi alanında 10 yıllık deneyim.",
-                Specialties = specialties.Where(s => s.Name is "Küçük Hayvan" or "Cerrahi").ToList(),
-                Services = services.Where(s => s.Name is "Genel Muayene" or "Aşı Uygulaması" or "Kısırlaştırma").ToList()
+                Title = "Vet.",
+                Bio = "10 years of experience in small animal medicine and surgery.",
+                Specialties = specialties.Where(s => s.Name is "Small Animals" or "Surgery").ToList(),
+                Services = services.Where(s => s.Name is "General Examination" or "Vaccination" or "Spaying and Neutering").ToList()
             };
             foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday })
             {
@@ -152,10 +152,10 @@ namespace VetClinic.Data
             var vet2 = new Veterinarian
             {
                 UserId = user2.Id,
-                Title = "Uzm. Vet. Hek.",
-                Bio = "Egzotik hayvanlar ve dermatoloji uzmanı.",
-                Specialties = specialties.Where(s => s.Name is "Egzotik Hayvan" or "Dermatoloji").ToList(),
-                Services = services.Where(s => s.Name is "Genel Muayene" or "Diş Temizliği" or "Tıraş ve Bakım").ToList()
+                Title = "Specialist Vet.",
+                Bio = "Specialist in exotic animals and dermatology.",
+                Specialties = specialties.Where(s => s.Name is "Exotic Animals" or "Dermatology").ToList(),
+                Services = services.Where(s => s.Name is "General Examination" or "Dental Cleaning" or "Grooming").ToList()
             };
             foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday })
             {
@@ -170,7 +170,7 @@ namespace VetClinic.Data
         // A sample pet owner with one pet ("Pamuk", the example from the assignment).
         private static async Task SeedMemberAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
         {
-            var member = await CreateUserAsync(userManager, "uye@vetclinic.com", "uye123", "Örnek Üye", Roles.Member);
+            var member = await CreateUserAsync(userManager, "uye@vetclinic.com", "uye123", "Sample Member", Roles.Member);
 
             if (await db.Pets.AnyAsync(p => p.OwnerId == member.Id)) return;
 
@@ -179,20 +179,20 @@ namespace VetClinic.Data
             {
                 OwnerId = member.Id,
                 Name = "Pamuk",
-                Species = "Kedi",
-                Breed = "Van Kedisi",
+                Species = "Cat",
+                Breed = "Van Cat",
                 BirthDate = today.AddYears(-2),
                 WeightKg = 4.2m
             };
             pamuk.Vaccinations.Add(new Vaccination
             {
-                VaccineName = "Karma Aşı",
+                VaccineName = "Combination Vaccine",
                 DateGiven = today.AddMonths(-11),
                 NextDoseDate = today.AddMonths(1)
             });
             pamuk.Vaccinations.Add(new Vaccination
             {
-                VaccineName = "Kuduz Aşısı",
+                VaccineName = "Rabies Vaccine",
                 DateGiven = today.AddMonths(-6),
                 NextDoseDate = today.AddMonths(6)
             });

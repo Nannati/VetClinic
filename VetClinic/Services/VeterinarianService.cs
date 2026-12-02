@@ -1,0 +1,171 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using VetClinic.Data;
+using VetClinic.Models;
+
+namespace VetClinic.Services
+{
+    public class VeterinarianService(
+        ApplicationDbContext db,
+        UserManager<ApplicationUser> userManager) : IVeterinarianService
+    {
+        public Task<List<Veterinarian>> GetAllAsync() =>
+            VetsWithDetails().OrderBy(v => v.User!.FullName).ToListAsync();
+
+        public Task<Veterinarian?> GetAsync(int id) =>
+            VetsWithDetails().FirstOrDefaultAsync(v => v.Id == id);
+
+        public async Task<(ServiceResult Result, int VetId)> CreateAsync(
+            string email, string password, VeterinarianInput input)
+        {
+            if (input.ServiceIds.Count == 0)
+                return (ServiceResult.Fail("Select at least one service."), 0);
+
+            // Two tables are filled (login account + vet profile). If anything fails before
+            // CommitAsync, everything is rolled back, so no half-created vet is left behind.
+            await using var transaction = await db.Database.BeginTransactionAsync();
+
+            var user = new ApplicationUser
+            {
+                UserName = email.Trim(),
+                Email = email.Trim(),
+                EmailConfirmed = true,
+                FullName = input.FullName.Trim()
+            };
+
+            var created = await userManager.CreateAsync(user, password);
+            if (!created.Succeeded)
+                return (ServiceResult.Fail(Describe(created)), 0);
+
+            var roleAdded = await userManager.AddToRoleAsync(user, Roles.Veterinarian);
+            if (!roleAdded.Succeeded)
+                return (ServiceResult.Fail(Describe(roleAdded)), 0);
+
+            var vet = new Veterinarian { UserId = user.Id, Title = input.Title, Bio = input.Bio };
+            await SetSpecialtiesAndServicesAsync(vet, input);
+
+            db.Veterinarians.Add(vet);
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return (ServiceResult.Success(), vet.Id);
+        }
+
+        public async Task<ServiceResult> UpdateAsync(int id, VeterinarianInput input)
+        {
+            if (input.ServiceIds.Count == 0)
+                return ServiceResult.Fail("Select at least one service.");
+
+            var vet = await GetAsync(id);
+            if (vet is null)
+                return ServiceResult.Fail("Veterinarian not found.");
+
+            vet.User!.FullName = input.FullName.Trim();
+            vet.Title = input.Title;
+            vet.Bio = input.Bio;
+            await SetSpecialtiesAndServicesAsync(vet, input);
+
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteAsync(int id)
+        {
+            var vet = await GetAsync(id);
+            if (vet is null)
+                return ServiceResult.Fail("Veterinarian not found.");
+
+            if (await db.Appointments.AnyAsync(a => a.VeterinarianId == id))
+                return ServiceResult.Fail("This veterinarian has appointments, so they can't be deleted.");
+
+            var user = vet.User!;
+            await using var transaction = await db.Database.BeginTransactionAsync();
+
+            // The profile goes first because it points to the login account.
+            db.Veterinarians.Remove(vet);
+            await db.SaveChangesAsync();
+
+            var deleted = await userManager.DeleteAsync(user);
+            if (!deleted.Succeeded)
+                return ServiceResult.Fail(Describe(deleted));
+
+            await transaction.CommitAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> AddAvailabilityAsync(int vetId, DayOfWeek day, TimeOnly start, TimeOnly end)
+        {
+            if (!Enum.IsDefined(day))
+                return ServiceResult.Fail("Select a valid day.");
+
+            if (end <= start)
+                return ServiceResult.Fail("End time must be after start time.");
+
+            if (!await db.Veterinarians.AnyAsync(v => v.Id == vetId))
+                return ServiceResult.Fail("Veterinarian not found.");
+
+            // Single-clinic project: there is one working-hour row per day.
+            var clinicDay = await db.ClinicWorkingHours.FirstOrDefaultAsync(h => h.DayOfWeek == day);
+            if (clinicDay is null || clinicDay.IsClosed)
+                return ServiceResult.Fail($"The clinic is closed on {day}.");
+
+            if (start < clinicDay.OpenTime || end > clinicDay.CloseTime)
+                return ServiceResult.Fail(
+                    $"Hours must be within the clinic's opening hours ({clinicDay.OpenTime:HH:mm}-{clinicDay.CloseTime:HH:mm}).");
+
+            // Two ranges overlap when each one starts before the other ends.
+            var overlaps = await db.VetAvailabilities.AnyAsync(a =>
+                a.VeterinarianId == vetId && a.DayOfWeek == day &&
+                a.StartTime < end && start < a.EndTime);
+            if (overlaps)
+                return ServiceResult.Fail("These hours overlap the veterinarian's existing hours.");
+
+            db.VetAvailabilities.Add(new VetAvailability
+            {
+                VeterinarianId = vetId,
+                DayOfWeek = day,
+                StartTime = start,
+                EndTime = end
+            });
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteAvailabilityAsync(int vetId, int availabilityId)
+        {
+            var availability = await db.VetAvailabilities
+                .FirstOrDefaultAsync(a => a.Id == availabilityId && a.VeterinarianId == vetId);
+            if (availability is null)
+                return ServiceResult.Fail("Availability not found.");
+
+            db.VetAvailabilities.Remove(availability);
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        // AsSplitQuery: one SQL query per list, instead of one very large joined result.
+        private IQueryable<Veterinarian> VetsWithDetails() =>
+            db.Veterinarians
+                .Include(v => v.User)
+                .Include(v => v.Specialties)
+                .Include(v => v.Services)
+                .Include(v => v.Availabilities)
+                .AsSplitQuery();
+
+        // Replaces the many-to-many links. EF Core works out which rows to add or remove.
+        private async Task SetSpecialtiesAndServicesAsync(Veterinarian vet, VeterinarianInput input)
+        {
+            vet.Specialties = await db.Specialties.Where(s => input.SpecialtyIds.Contains(s.Id)).ToListAsync();
+            vet.Services = await db.ClinicServices.Where(s => input.ServiceIds.Contains(s.Id)).ToListAsync();
+        }
+
+        // The common Identity errors get a clearer message.
+        private static string Describe(IdentityResult result) =>
+            string.Join(" ", result.Errors.Select(e => e.Code switch
+            {
+                "DuplicateUserName" or "DuplicateEmail" => "An account with this email already exists.",
+                "InvalidUserName" or "InvalidEmail" => "The email address contains invalid characters.",
+                _ => e.Description
+            }).Distinct());
+    }
+}

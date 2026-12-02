@@ -1,70 +1,70 @@
-# Veteriner Kliniği Randevu ve Hasta Takip Sistemi (VetClinic)
+# Veterinary Clinic Appointment and Patient Tracking System (VetClinic)
 
 | | |
 |---|---|
-| **Öğrenci No** | B231200574 |
-| **Ad Soyad** | Natnael Nigussu Tilahun |
-| **Ders Grubu** | A |
+| **Student No** | B231200574 |
+| **Name** | Natnael Nigussu Tilahun |
+| **Course Group** | A |
 | **GitHub** | https://github.com/Nannati/VetClinic |
 
-Sakarya Üniversitesi · Web Programlama Dersi Proje Ödevi · 2026-2027 Güz
+Sakarya University · Web Programming Course Project · Fall 2026-2027
 
 ---
 
-## Proje Hakkında
+## About the Project
 
-VetClinic, ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir.
+VetClinic is a veterinary clinic appointment and patient tracking system built with ASP.NET Core MVC. The planned features are:
 
-- **Klinik ve hizmetler:** Çalışma saatleri; muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım gibi hizmetler, süre ve ücretleriyle birlikte.
-- **Veteriner hekimler:** Uzmanlık alanları, verebildikleri hizmetler ve müsaitlik saatleri.
-- **Hayvan sahipleri ve evcil hayvanlar:** Üyelik, birden fazla evcil hayvan kaydı (tür, ırk, doğum tarihi, kilo), aşı kayıtları ve muayene notları.
-- **Randevu sistemi:** Hekim müsaitliği, hizmet süresi ve çakışma kontrolü; "Bekliyor" durumunda oluşan ve Admin ya da veteriner tarafından onaylanan veya reddedilen randevular.
-- **REST API:** LINQ ile filtreleme yapan ve DTO döndüren uç noktalar.
-- **MCP sunucusu:** Bir yapay zekâ asistanının (Claude Desktop, VS Code vb.) çağırabileceği araçlar.
+- **Clinic and services:** Working hours, and services such as examination, vaccination, dental cleaning and grooming, with their duration and price.
+- **Veterinarians:** Specialties, the services they offer and their available hours.
+- **Pet owners and pets:** Membership, several pets per owner (species, breed, birth date, weight), vaccination records and examination notes.
+- **Appointments:** Checks for availability, service duration and time clashes. Appointments start as "Pending" and are approved or rejected by the admin or the veterinarian.
+- **REST API:** Endpoints that filter with LINQ and return DTOs.
+- **MCP server:** Tools that an AI assistant (Claude Desktop, VS Code etc.) can call.
 
-## Roller
+## Roles
 
-- **Admin:** Tüm sistem yönetimi
-- **Veteriner:** Kendi randevularını onaylar veya reddeder, muayene notu girer
-- **Üye (hayvan sahibi):** Evcil hayvanlarını yönetir, randevu alır
+- **Admin:** Manages the whole system
+- **Veterinarian (`Veteriner`):** Approves or rejects their own appointments and writes examination notes
+- **Member, pet owner (`Uye`):** Manages their pets and books appointments
 
-## Kurulum ve Çalıştırma
+## Setup
 
-1. Visual Studio 2026 ile `VetClinic.slnx` dosyasını açın ve **F5** ile çalıştırın.
-2. Uygulama ilk açılışta veritabanını (`VetClinicDb`, SQL Server LocalDB) migration ile otomatik oluşturur ve örnek verileri ekler.
+1. Open `VetClinic.slnx` in Visual Studio 2026 and press **F5**.
+2. On the first start, the app creates the database (`VetClinicDb`, SQL Server LocalDB) with migrations and adds sample data.
 
-## Test Hesapları
+## Test Accounts
 
-| Rol | E-posta | Şifre |
+| Role | Email | Password |
 |---|---|---|
 | Admin | b231200574@sakarya.edu.tr | sau |
-| Veteriner | ayse.yilmaz@vetclinic.com | vet123 |
-| Veteriner | mehmet.kaya@vetclinic.com | vet123 |
-| Üye | uye@vetclinic.com | uye123 |
+| Veterinarian | ayse.yilmaz@vetclinic.com | vet123 |
+| Veterinarian | mehmet.kaya@vetclinic.com | vet123 |
+| Member | uye@vetclinic.com | uye123 |
 
-Örnek üyenin "Pamuk" adında bir kedisi ve iki aşı kaydı vardır.
+The sample member has a cat named "Pamuk" with two vaccination records.
 
-## Kullanılan Teknolojiler
+## Technologies
 
 - ASP.NET Core MVC (.NET 10 LTS), C#
 - SQL Server
-- Entity Framework Core (Code First, Migration), LINQ
+- Entity Framework Core (Code First, Migrations), LINQ
 - ASP.NET Core Identity
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
-## Veritabanı Modeli (ER Diyagramı)
+## Database Model (ER Diagram)
 
-_Geliştirme sürecinde eklenecektir._
+_Will be added during development._
 
-## Ekran Görüntüleri
+## Screenshots
 
-_Geliştirme sürecinde eklenecektir._
+_Will be added during development._
 
-## REST API Uç Noktaları
+## REST API Endpoints
 
-_Geliştirme sürecinde eklenecektir._
+_Will be added during development._
 
-## MCP Araçları
+## MCP Tools
 
-_Geliştirme sürecinde eklenecektir._
+_Will be added during development._

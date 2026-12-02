@@ -10,13 +10,13 @@ namespace VetClinic.Models
         public int VeterinarianId { get; set; }
         public Veterinarian? Veterinarian { get; set; }
 
-        [Display(Name = "Gün")]
+        [Display(Name = "Day")]
         public DayOfWeek DayOfWeek { get; set; }
 
-        [Display(Name = "Başlangıç")]
+        [Display(Name = "Start")]
         public TimeOnly StartTime { get; set; }
 
-        [Display(Name = "Bitiş")]
+        [Display(Name = "End")]
         public TimeOnly EndTime { get; set; }
     }
 }

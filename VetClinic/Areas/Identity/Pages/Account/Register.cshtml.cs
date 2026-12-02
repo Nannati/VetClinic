@@ -23,29 +23,29 @@ namespace VetClinic.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required(ErrorMessage = "Ad soyad zorunludur.")]
-            [StringLength(100, ErrorMessage = "Ad soyad en fazla 100 karakter olabilir.")]
-            [Display(Name = "Ad Soyad")]
+            [Required(ErrorMessage = "Full name is required.")]
+            [StringLength(100, ErrorMessage = "Full name can be at most 100 characters.")]
+            [Display(Name = "Full Name")]
             public string FullName { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "E-posta zorunludur.")]
-            [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
-            [Display(Name = "E-posta")]
+            [Required(ErrorMessage = "Email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+            [Display(Name = "Email")]
             public string Email { get; set; } = string.Empty;
 
-            [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
-            [Display(Name = "Telefon")]
+            [Phone(ErrorMessage = "Enter a valid phone number.")]
+            [Display(Name = "Phone")]
             public string? PhoneNumber { get; set; }
 
-            [Required(ErrorMessage = "Şifre zorunludur.")]
-            [StringLength(100, MinimumLength = 6, ErrorMessage = "Şifre en az {2} karakter olmalıdır.")]
+            [Required(ErrorMessage = "Password is required.")]
+            [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least {2} characters.")]
             [DataType(DataType.Password)]
-            [Display(Name = "Şifre")]
+            [Display(Name = "Password")]
             public string Password { get; set; } = string.Empty;
 
             [DataType(DataType.Password)]
-            [Display(Name = "Şifre (Tekrar)")]
-            [Compare(nameof(Password), ErrorMessage = "Şifreler eşleşmiyor.")]
+            [Display(Name = "Confirm Password")]
+            [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
             public string ConfirmPassword { get; set; } = string.Empty;
         }
 
@@ -76,9 +76,9 @@ namespace VetClinic.Areas.Identity.Pages.Account
             {
                 foreach (var error in result.Errors)
                 {
-                    // Identity's own messages are in English; the common ones get a Turkish version.
+                    // The common Identity errors get a clearer message.
                     var message = error.Code == "DuplicateUserName" || error.Code == "DuplicateEmail"
-                        ? "Bu e-posta adresiyle zaten bir hesap var."
+                        ? "An account with this email already exists."
                         : error.Description;
                     ModelState.AddModelError(string.Empty, message);
                 }

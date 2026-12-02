@@ -11,12 +11,12 @@ namespace VetClinic.Models
         public string UserId { get; set; } = string.Empty;
         public ApplicationUser? User { get; set; }
 
-        [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Unvan")]
+        [StringLength(50, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Title")]
         public string? Title { get; set; }
 
-        [StringLength(1000, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Hakkında")]
+        [StringLength(1000, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "About")]
         public string? Bio { get; set; }
 
         // Many-to-many: a vet has several specialties and offers several services.

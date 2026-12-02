@@ -6,7 +6,7 @@ using VetClinic.Services;
 
 namespace VetClinic.Areas.Admin.Controllers
 {
-    // CRUD pages for clinic services (muayene, aşı, kısırlaştırma...).
+    // CRUD pages for clinic services (examination, vaccination, surgery...).
     // The controller only handles HTTP; the rules live in CatalogService.
     [Area("Admin")]
     [Authorize(Roles = Roles.Admin)]
@@ -38,7 +38,7 @@ namespace VetClinic.Areas.Admin.Controllers
                 return View(service);
             }
 
-            TempData["Success"] = $"\"{service.Name}\" hizmeti eklendi.";
+            TempData["Success"] = $"\"{service.Name}\" was added.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -50,7 +50,7 @@ namespace VetClinic.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id,
+        public async Task<IActionResult> Edit([FromRoute] int id,
             [Bind("Id,Name,Description,DurationMinutes,Price,IsActive")] ClinicService service)
         {
             if (id != service.Id)
@@ -66,7 +66,7 @@ namespace VetClinic.Areas.Admin.Controllers
                 return View(service);
             }
 
-            TempData["Success"] = $"\"{service.Name}\" hizmeti güncellendi.";
+            TempData["Success"] = $"\"{service.Name}\" was updated.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -82,7 +82,7 @@ namespace VetClinic.Areas.Admin.Controllers
         {
             var result = await catalog.DeleteServiceAsync(id);
             if (result.Succeeded)
-                TempData["Success"] = "Hizmet silindi.";
+                TempData["Success"] = "Service deleted.";
             else
                 TempData["Error"] = result.Error;
 

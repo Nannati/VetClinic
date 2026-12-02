@@ -2,7 +2,7 @@ using VetClinic.Models;
 
 namespace VetClinic.Services
 {
-    // Clinic services (hizmetler) and vet specialties (uzmanlık alanları).
+    // Clinic services and vet specialties.
     // Used by the admin pages now, and later by the REST API and MCP tools.
     public interface ICatalogService
     {

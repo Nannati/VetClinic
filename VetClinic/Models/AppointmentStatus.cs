@@ -4,19 +4,19 @@ namespace VetClinic.Models
 {
     public enum AppointmentStatus
     {
-        [Display(Name = "Bekliyor")]
+        [Display(Name = "Pending")]
         Pending = 0,
 
-        [Display(Name = "Onaylandı")]
+        [Display(Name = "Approved")]
         Approved = 1,
 
-        [Display(Name = "Reddedildi")]
+        [Display(Name = "Rejected")]
         Rejected = 2,
 
-        [Display(Name = "Tamamlandı")]
+        [Display(Name = "Completed")]
         Completed = 3,
 
-        [Display(Name = "İptal Edildi")]
+        [Display(Name = "Cancelled")]
         Cancelled = 4
     }
 }

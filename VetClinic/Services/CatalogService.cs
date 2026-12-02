@@ -21,7 +21,7 @@ namespace VetClinic.Services
         {
             service.Name = service.Name.Trim();
             if (await ServiceNameExistsAsync(service.Name, exceptId: null))
-                return ServiceResult.Fail("Bu isimde bir hizmet zaten var.");
+                return ServiceResult.Fail("A service with this name already exists.");
 
             db.ClinicServices.Add(service);
             await db.SaveChangesAsync();
@@ -32,10 +32,10 @@ namespace VetClinic.Services
         {
             var existing = await db.ClinicServices.FindAsync(service.Id);
             if (existing is null)
-                return ServiceResult.Fail("Hizmet bulunamadı.");
+                return ServiceResult.Fail("Service not found.");
 
             if (await ServiceNameExistsAsync(service.Name, exceptId: service.Id))
-                return ServiceResult.Fail("Bu isimde bir hizmet zaten var.");
+                return ServiceResult.Fail("A service with this name already exists.");
 
             // Copy only the editable fields. Past appointments keep their own
             // saved price and duration, so changing them here is safe.
@@ -53,11 +53,11 @@ namespace VetClinic.Services
         {
             var service = await db.ClinicServices.FindAsync(id);
             if (service is null)
-                return ServiceResult.Fail("Hizmet bulunamadı.");
+                return ServiceResult.Fail("Service not found.");
 
             // Appointments reference the service, so deleting it would break their history.
             if (await db.Appointments.AnyAsync(a => a.ClinicServiceId == id))
-                return ServiceResult.Fail("Bu hizmete ait randevular olduğu için silinemez. Bunun yerine pasif yapabilirsiniz.");
+                return ServiceResult.Fail("This service has appointments, so it can't be deleted. You can make it inactive instead.");
 
             db.ClinicServices.Remove(service);
             await db.SaveChangesAsync();
@@ -82,7 +82,7 @@ namespace VetClinic.Services
         {
             specialty.Name = specialty.Name.Trim();
             if (await SpecialtyNameExistsAsync(specialty.Name, exceptId: null))
-                return ServiceResult.Fail("Bu isimde bir uzmanlık alanı zaten var.");
+                return ServiceResult.Fail("A specialty with this name already exists.");
 
             db.Specialties.Add(specialty);
             await db.SaveChangesAsync();
@@ -93,10 +93,10 @@ namespace VetClinic.Services
         {
             var existing = await db.Specialties.FindAsync(specialty.Id);
             if (existing is null)
-                return ServiceResult.Fail("Uzmanlık alanı bulunamadı.");
+                return ServiceResult.Fail("Specialty not found.");
 
             if (await SpecialtyNameExistsAsync(specialty.Name, exceptId: specialty.Id))
-                return ServiceResult.Fail("Bu isimde bir uzmanlık alanı zaten var.");
+                return ServiceResult.Fail("A specialty with this name already exists.");
 
             existing.Name = specialty.Name.Trim();
             await db.SaveChangesAsync();
@@ -107,7 +107,7 @@ namespace VetClinic.Services
         {
             var specialty = await db.Specialties.FindAsync(id);
             if (specialty is null)
-                return ServiceResult.Fail("Uzmanlık alanı bulunamadı.");
+                return ServiceResult.Fail("Specialty not found.");
 
             // Removing a specialty only removes the vet-specialty links; vets stay.
             db.Specialties.Remove(specialty);

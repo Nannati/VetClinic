@@ -10,18 +10,18 @@ namespace VetClinic.Models
         public int PetId { get; set; }
         public Pet? Pet { get; set; }
 
-        [Required(ErrorMessage = "{0} zorunludur."), StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Aşı Adı")]
+        [Required(ErrorMessage = "{0} is required."), StringLength(100, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Vaccine Name")]
         public string VaccineName { get; set; } = string.Empty;
 
-        [Display(Name = "Yapıldığı Tarih")]
+        [Display(Name = "Date Given")]
         public DateOnly DateGiven { get; set; }
 
-        [Display(Name = "Sonraki Doz Tarihi")]
+        [Display(Name = "Next Dose Date")]
         public DateOnly? NextDoseDate { get; set; }
 
-        [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Not")]
+        [StringLength(500, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Note")]
         public string? Notes { get; set; }
     }
 }

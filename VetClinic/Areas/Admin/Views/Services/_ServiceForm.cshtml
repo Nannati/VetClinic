@@ -23,7 +23,7 @@
     </div>
     <div class="col-sm-6 mb-3">
         <label asp-for="Price" class="form-label"></label>
-        <input asp-for="Price" class="form-control" placeholder="Örn: 750.00" />
+        <input asp-for="Price" class="form-control" placeholder="Example: 750.00" />
         <span asp-validation-for="Price" class="text-danger"></span>
     </div>
 </div>
@@ -31,5 +31,5 @@
 <div class="form-check mb-3">
     <input asp-for="IsActive" class="form-check-input" />
     <label asp-for="IsActive" class="form-check-label"></label>
-    <div class="form-text">Pasif hizmetler randevu alırken listelenmez.</div>
+    <div class="form-text">Inactive services are not listed when booking.</div>
 </div>

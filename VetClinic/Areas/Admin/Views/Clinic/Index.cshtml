@@ -1,0 +1,67 @@
+@model ClinicFormViewModel
+@{
+    ViewData["Title"] = "Clinic and Hours";
+}
+
+<h1 class="h3 mb-3">Clinic and Hours</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-sm-8 mb-3">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+            </div>
+
+            <h2 class="h5 mt-2">Working Hours</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Day</th><th>Opens</th><th>Closes</th><th>Closed</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Days.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    @Model.Days[i].Day
+                                    <input type="hidden" asp-for="Days[i].Day" />
+                                </td>
+                                <td>
+                                    <input asp-for="Days[i].Open" type="time" asp-format="{0:HH:mm}" class="form-control" aria-label="@Model.Days[i].Day opens" />
+                                    <span asp-validation-for="Days[i].Open" class="text-danger"></span>
+                                </td>
+                                <td>
+                                    <input asp-for="Days[i].Close" type="time" asp-format="{0:HH:mm}" class="form-control" aria-label="@Model.Days[i].Day closes" />
+                                    <span asp-validation-for="Days[i].Close" class="text-danger"></span>
+                                </td>
+                                <td><input asp-for="Days[i].IsClosed" class="form-check-input" aria-label="@Model.Days[i].Day closed" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

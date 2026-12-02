@@ -1,15 +1,15 @@
 @page
 @model VetClinic.Areas.Identity.Pages.Account.RegisterModel
 @{
-    ViewData["Title"] = "Üye Ol";
+    ViewData["Title"] = "Register";
 }
 
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h3 mb-1">Üye Ol</h1>
-                <p class="text-muted mb-4">Evcil hayvanlarınızı kaydedin ve online randevu alın.</p>
+                <h1 class="h3 mb-1">Register</h1>
+                <p class="text-muted mb-4">Register your pets and book appointments online.</p>
 
                 <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
@@ -45,11 +45,11 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
                 </form>
 
                 <p class="text-center mt-3 mb-0 small">
-                    Zaten hesabınız var mı? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Giriş yapın</a>
+                    Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
                 </p>
             </div>
         </div>

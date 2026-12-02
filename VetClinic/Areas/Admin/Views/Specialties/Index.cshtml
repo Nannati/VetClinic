@@ -1,16 +1,16 @@
 @model List<Specialty>
 @{
-    ViewData["Title"] = "Uzmanlık Alanları";
+    ViewData["Title"] = "Specialties";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Uzmanlık Alanları</h1>
-    <a class="btn btn-primary" asp-action="Create">+ Yeni Uzmanlık Alanı</a>
+    <h1 class="h3 mb-0">Specialties</h1>
+    <a class="btn btn-primary" asp-action="Create">+ New Specialty</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Henüz uzmanlık alanı eklenmemiş.</div>
+    <div class="alert alert-info">No specialties yet.</div>
 }
 else
 {
@@ -19,8 +19,8 @@ else
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Uzmanlık Alanı</th>
-                        <th class="text-end">Hekim Sayısı</th>
+                        <th>Specialty</th>
+                        <th class="text-end">Veterinarians</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -31,8 +31,8 @@ else
                             <td class="fw-semibold">@s.Name</td>
                             <td class="text-end">@s.Veterinarians.Count</td>
                             <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@s.Id">Sil</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@s.Id">Delete</a>
                             </td>
                         </tr>
                     }

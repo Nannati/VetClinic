@@ -10,16 +10,16 @@ namespace VetClinic.Models
         public int ClinicId { get; set; }
         public Clinic? Clinic { get; set; }
 
-        [Display(Name = "Gün")]
+        [Display(Name = "Day")]
         public DayOfWeek DayOfWeek { get; set; }
 
-        [Display(Name = "Açılış Saati")]
+        [Display(Name = "Opening Time")]
         public TimeOnly OpenTime { get; set; }
 
-        [Display(Name = "Kapanış Saati")]
+        [Display(Name = "Closing Time")]
         public TimeOnly CloseTime { get; set; }
 
-        [Display(Name = "Kapalı")]
+        [Display(Name = "Closed")]
         public bool IsClosed { get; set; }
     }
 }

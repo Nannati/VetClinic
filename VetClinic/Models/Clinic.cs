@@ -7,16 +7,16 @@ namespace VetClinic.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "{0} zorunludur."), StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Klinik Adı")]
+        [Required(ErrorMessage = "{0} is required."), StringLength(100, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Clinic Name")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(250, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Adres")]
+        [StringLength(250, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Address")]
         public string? Address { get; set; }
 
-        [Phone(ErrorMessage = "Geçerli bir telefon numarası girin."), StringLength(20, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
-        [Display(Name = "Telefon")]
+        [Phone(ErrorMessage = "Enter a valid phone number."), StringLength(20, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "Phone")]
         public string? Phone { get; set; }
 
         public ICollection<ClinicWorkingHour> WorkingHours { get; set; } = new List<ClinicWorkingHour>();
