@@ -1,0 +1,10 @@
+@model Pet
+@* The pet's photo, or a paw when there is none. *@
+@if (Model.PhotoPath is not null)
+{
+    <img src="@Url.Action("Photo", "Pets", new { id = Model.Id })" class="pet-photo" alt="Photo of @Model.Name" />
+}
+else
+{
+    <div class="pet-photo pet-photo-empty" aria-hidden="true">🐾</div>
+}

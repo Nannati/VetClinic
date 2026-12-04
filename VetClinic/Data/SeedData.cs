@@ -170,9 +170,10 @@ namespace VetClinic.Data
         // A sample pet owner with one pet ("Pamuk", the example from the assignment).
         private static async Task SeedMemberAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
         {
-            var member = await CreateUserAsync(userManager, "uye@vetclinic.com", "uye123", "Sample Member", Roles.Member);
+            // Only the first time. Otherwise a deleted Pamuk would come back at the next start.
+            if (await userManager.FindByEmailAsync("uye@vetclinic.com") is not null) return;
 
-            if (await db.Pets.AnyAsync(p => p.OwnerId == member.Id)) return;
+            var member = await CreateUserAsync(userManager, "uye@vetclinic.com", "uye123", "Sample Member", Roles.Member);
 
             var today = DateOnly.FromDateTime(DateTime.Today);
             var pamuk = new Pet

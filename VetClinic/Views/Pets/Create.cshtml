@@ -1,0 +1,23 @@
+@model PetFormViewModel
+@{
+    ViewData["Title"] = "Add Pet";
+}
+
+<h1 class="h3 mb-3">Add Pet</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @* multipart/form-data is needed to send a file. *@
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <partial name="_PetForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pet-photo.js" asp-append-version="true"></script>
+}

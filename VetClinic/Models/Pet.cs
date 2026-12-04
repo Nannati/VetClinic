@@ -34,6 +34,22 @@ namespace VetClinic.Models
         [Display(Name = "Photo")]
         public string? PhotoPath { get; set; }
 
+        // Age shown on the pages. It has no setter, so EF Core doesn't make it a column.
+        public string AgeText
+        {
+            get
+            {
+                var today = DateOnly.FromDateTime(DateTime.Today);
+                var months = (today.Year - BirthDate.Year) * 12 + today.Month - BirthDate.Month;
+                if (today.Day < BirthDate.Day) months--; // this month isn't complete yet
+
+                if (months < 1) return "Less than 1 month old";
+                if (months < 12) return months == 1 ? "1 month old" : $"{months} months old";
+                var years = months / 12;
+                return years == 1 ? "1 year old" : $"{years} years old";
+            }
+        }
+
         public ICollection<Vaccination> Vaccinations { get; set; } = new List<Vaccination>();
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     }

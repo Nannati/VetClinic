@@ -42,6 +42,8 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianService>();
 builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
+builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddSingleton<IPhotoStorage, PhotoStorage>();
 
 var app = builder.Build();
 
