@@ -17,6 +17,11 @@ namespace VetClinic.Services
         public Task<Pet?> GetPetAsync(string ownerId, int id) =>
             db.Pets.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
 
+        public Task<Pet?> GetPetWithVaccinationsAsync(string ownerId, int id) =>
+            db.Pets
+                .Include(p => p.Vaccinations.OrderByDescending(v => v.DateGiven))
+                .FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+
         public async Task<ServiceResult> CreatePetAsync(string ownerId, Pet pet, IFormFile? photo)
         {
             if (photo is not null)

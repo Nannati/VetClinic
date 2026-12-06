@@ -1,0 +1,49 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Appointment";
+}
+
+<partial name="_Alerts" />
+
+<h1 class="h3 mb-3">Appointment <partial name="_StatusBadge" model="Model.Status" /></h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Date</dt>
+            <dd class="col-sm-9">@Model.StartTime.ToString("dddd, d MMMM yyyy")</dd>
+            <dt class="col-sm-3">Time</dt>
+            <dd class="col-sm-9">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+            <dt class="col-sm-3">Pet</dt>
+            <dd class="col-sm-9">@Model.Pet!.Name</dd>
+            <dt class="col-sm-3">Service</dt>
+            <dd class="col-sm-9">@Model.ClinicService!.Name</dd>
+            <dt class="col-sm-3">Veterinarian</dt>
+            <dd class="col-sm-9">@VetClinic.Services.AppointmentService.FullVetName(Model.Veterinarian!)</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DurationMinutes)</dt>
+            <dd class="col-sm-9">@Model.DurationMinutes</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Price)</dt>
+            <dd class="col-sm-9">@Model.Price.ToString("N2")</dd>
+            @if (Model.OwnerNote is not null)
+            {
+                <dt class="col-sm-3">@Html.DisplayNameFor(m => m.OwnerNote)</dt>
+                <dd class="col-sm-9">@Model.OwnerNote</dd>
+            }
+            @if (Model.RejectionReason is not null)
+            {
+                <dt class="col-sm-3">@Html.DisplayNameFor(m => m.RejectionReason)</dt>
+                <dd class="col-sm-9">@Model.RejectionReason</dd>
+            }
+        </dl>
+
+        @if (VetClinic.Services.AppointmentService.CanCancel(Model))
+        {
+            @* data-confirm: site.js asks "Are you sure?" before sending. *@
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  data-confirm="Cancel this appointment?">
+                <button type="submit" class="btn btn-outline-danger">Cancel Appointment</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to My Appointments</a>
+    </div>
+</div>

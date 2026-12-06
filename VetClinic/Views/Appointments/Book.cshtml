@@ -1,0 +1,131 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Book Appointment";
+    var today = DateTime.Today;
+    var lastDay = today.AddDays(VetClinic.Services.AppointmentService.MaxDaysAhead);
+}
+
+<h1 class="h3 mb-3">Book Appointment</h1>
+
+@if (Model.Pets.Count == 0)
+{
+    <div class="alert alert-info">
+        Add a pet first. <a asp-controller="Pets" asp-action="Create">Add Pet</a>
+    </div>
+    return;
+}
+
+@* Booking errors, e.g. "The veterinarian already has an appointment at this time." *@
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+@* Step 1: a GET form. Changing a field reloads the page with the free times (see site.js). *@
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Book" method="get" class="row g-3 align-items-end" data-auto-submit>
+            <div class="col-md-3">
+                <label asp-for="PetId" class="form-label"></label>
+                <select asp-for="PetId" asp-items="Model.Pets" class="form-select" name="petId">
+                    <option value="">Choose a pet</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ServiceId" class="form-label"></label>
+                <select asp-for="ServiceId" class="form-select" name="serviceId">
+                    <option value="">Choose a service</option>
+                    @foreach (var s in Model.Services)
+                    {
+                        <option value="@s.Id" selected="@(s.Id == Model.ServiceId)">@s.Name (@s.DurationMinutes min, @s.Price.ToString("N2") ₺)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="Date" class="form-label">Date</label>
+                @* A plain input (no asp-for), so the URL stays short: ...&date=2026-12-14 *@
+                <input type="date" id="Date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control"
+                       min="@today.ToString("yyyy-MM-dd")" max="@lastDay.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Show</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.FreeTimes is null)
+{
+    <p class="text-muted">Choose a pet, a service and a date to see the free times.</p>
+}
+else
+{
+    @* Step 2: a POST form that books the chosen time. *@
+    <form asp-action="Book" method="post" id="booking-form">
+        <input type="hidden" asp-for="PetId" />
+        <input type="hidden" asp-for="ServiceId" />
+        <input type="hidden" asp-for="Date" asp-format="{0:yyyy-MM-dd}" />
+
+        @if (Model.FreeTimes.All(v => v.Times.Count == 0))
+        {
+            <div class="alert alert-warning">
+                No free times on this day. The clinic may be closed, or every veterinarian who offers this service is busy. Try another date.
+            </div>
+        }
+        else
+        {
+            <h2 class="h5">Free times on @Model.Date!.Value.ToString("dddd, d MMMM yyyy")</h2>
+            <span asp-validation-for="Slot" class="text-danger d-block mb-2"></span>
+
+            @foreach (var vet in Model.FreeTimes)
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h3 class="h6">@vet.VetName</h3>
+                        @if (vet.Times.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No free times on this day.</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var t in vet.Times)
+                                {
+                                    var value = $"{vet.VeterinarianId}|{t:HH:mm}";
+                                    var id = $"slot-{vet.VeterinarianId}-{t:HHmm}";
+                                    @* A radio button that looks like a button (Bootstrap "btn-check"). *@
+                                    <input type="radio" class="btn-check" name="Slot" id="@id" value="@value"
+                                           checked="@(Model.Slot == value)" required data-msg-required="Choose a time." />
+                                    <label class="btn btn-outline-primary" for="@id">@t.ToString("HH:mm")</label>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="OwnerNote" class="form-label"></label>
+                <textarea asp-for="OwnerNote" class="form-control" rows="2" placeholder="Example: She has been coughing for two days."></textarea>
+                <span asp-validation-for="OwnerNote" class="text-danger"></span>
+            </div>
+
+            <p>
+                <strong>@Model.SelectedService!.Name</strong>:
+                @Model.SelectedService.DurationMinutes minutes, @Model.SelectedService.Price.ToString("N2") ₺
+            </p>
+            <button type="submit" class="btn btn-primary">Book</button>
+        }
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // jQuery Validation skips hidden fields. The time buttons are radio inputs that
+        // Bootstrap hides (btn-check), so tell it to check them too: "Choose a time."
+        $(function () {
+            const form = $("#booking-form");
+            if (form.length) {
+                form.validate().settings.ignore = ":hidden:not(.btn-check)";
+            }
+        });
+    </script>
+}

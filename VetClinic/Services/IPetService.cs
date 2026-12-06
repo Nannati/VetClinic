@@ -8,6 +8,9 @@ namespace VetClinic.Services
     {
         Task<List<Pet>> GetPetsAsync(string ownerId);
         Task<Pet?> GetPetAsync(string ownerId, int id);
+
+        // Same as GetPetAsync, plus the vaccination records (for the details page).
+        Task<Pet?> GetPetWithVaccinationsAsync(string ownerId, int id);
         Task<ServiceResult> CreatePetAsync(string ownerId, Pet pet, IFormFile? photo);
         Task<ServiceResult> UpdatePetAsync(string ownerId, Pet pet, IFormFile? photo, bool removePhoto);
         Task<ServiceResult> DeletePetAsync(string ownerId, int id);

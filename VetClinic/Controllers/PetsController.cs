@@ -21,7 +21,7 @@ namespace VetClinic.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var pet = await pets.GetPetAsync(UserId, id);
+            var pet = await pets.GetPetWithVaccinationsAsync(UserId, id);
             return pet is null ? NotFound() : View(pet);
         }
 

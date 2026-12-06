@@ -1,0 +1,41 @@
+@model VaccinationFormViewModel
+@{
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+@* Fields shared by Create and Edit. *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label"></label>
+    <input asp-for="VaccineName" class="form-control" list="vaccine-list" placeholder="Example: Rabies Vaccine" />
+    <datalist id="vaccine-list">
+        <option value="Combination Vaccine"></option>
+        <option value="Rabies Vaccine"></option>
+        <option value="Leukemia Vaccine"></option>
+        <option value="Kennel Cough Vaccine"></option>
+        <option value="Internal Parasite Treatment"></option>
+        <option value="External Parasite Treatment"></option>
+    </datalist>
+    <span asp-validation-for="VaccineName" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="DateGiven" class="form-label"></label>
+        <input asp-for="DateGiven" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               max="@today" data-msg-max="The date given can't be in the future." />
+        <span asp-validation-for="DateGiven" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="NextDoseDate" class="form-label"></label>
+        <input asp-for="NextDoseDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>
