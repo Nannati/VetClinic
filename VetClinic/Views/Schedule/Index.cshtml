@@ -1,0 +1,11 @@
+@model StaffAppointmentListViewModel
+@{
+    ViewData["Title"] = "My Schedule";
+}
+
+<partial name="_Alerts" />
+
+<h1 class="h3 mb-3">My Schedule</h1>
+
+<partial name="_AppointmentFilter" model="Model" />
+<partial name="_StaffAppointmentTable" model="Model.Appointments" />

@@ -209,6 +209,140 @@ namespace VetClinic.Services
             (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
             && a.StartTime > DateTime.Now;
 
+        // ---------- Vets and admin ----------
+
+        public Task<List<Appointment>> GetStaffAppointmentsAsync(int? vetId, AppointmentStatus? status, DateOnly? date)
+        {
+            // The query is built step by step; EF Core sends it to the database only at ToListAsync.
+            var query = StaffAppointments(vetId);
+
+            if (status is not null)
+                query = query.Where(a => a.Status == status);
+
+            if (date is DateOnly day)
+            {
+                var from = day.ToDateTime(TimeOnly.MinValue);
+                var to = from.AddDays(1);
+                query = query.Where(a => a.StartTime >= from && a.StartTime < to);
+            }
+
+            return query.OrderByDescending(a => a.StartTime).ToListAsync();
+        }
+
+        public Task<Appointment?> GetStaffAppointmentAsync(int? vetId, int id) =>
+            StaffAppointments(vetId).FirstOrDefaultAsync(a => a.Id == id);
+
+        public async Task<ServiceResult> ApproveAsync(int? vetId, int id)
+        {
+            var appointment = await FindForStaffAsync(vetId, id);
+            if (appointment is null)
+                return ServiceResult.Fail("Appointment not found.");
+
+            if (appointment.Status != AppointmentStatus.Pending)
+                return ServiceResult.Fail("Only pending appointments can be approved.");
+
+            if (appointment.StartTime <= DateTime.Now)
+                return ServiceResult.Fail("This appointment's time has already passed.");
+
+            appointment.Status = AppointmentStatus.Approved;
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> RejectAsync(int? vetId, int id, string? reason)
+        {
+            var appointment = await FindForStaffAsync(vetId, id);
+            if (appointment is null)
+                return ServiceResult.Fail("Appointment not found.");
+
+            if (!CanReject(appointment))
+                return ServiceResult.Fail("Only upcoming pending or approved appointments can be rejected.");
+
+            reason = reason?.Trim();
+            if (string.IsNullOrEmpty(reason))
+                return ServiceResult.Fail("Write a reason, so the pet owner knows why.");
+            if (reason.Length > 500)
+                return ServiceResult.Fail("The reason can be at most 500 characters.");
+
+            // Rejected appointments no longer block the time, so it becomes free for others.
+            appointment.Status = AppointmentStatus.Rejected;
+            appointment.RejectionReason = reason;
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> CompleteAsync(int vetId, int id, ExaminationNote note)
+        {
+            var appointment = await FindForStaffAsync(vetId, id);
+            if (appointment is null)
+                return ServiceResult.Fail("Appointment not found.");
+
+            if (!CanComplete(appointment))
+                return ServiceResult.Fail("Only approved appointments that have already started can be completed.");
+
+            var error = CheckNote(note);
+            if (error is not null)
+                return ServiceResult.Fail(error);
+
+            // Status and note are saved together (one SaveChanges = one transaction).
+            appointment.Status = AppointmentStatus.Completed;
+            db.ExaminationNotes.Add(new ExaminationNote
+            {
+                AppointmentId = appointment.Id,
+                Diagnosis = note.Diagnosis.Trim(),
+                Treatment = Clean(note.Treatment),
+                Notes = Clean(note.Notes),
+                CreatedAt = DateTime.Now
+            });
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> UpdateNoteAsync(int vetId, int id, ExaminationNote note)
+        {
+            var existing = await db.ExaminationNotes
+                .FirstOrDefaultAsync(n => n.AppointmentId == id && n.Appointment!.VeterinarianId == vetId);
+            if (existing is null)
+                return ServiceResult.Fail("Examination note not found.");
+
+            var error = CheckNote(note);
+            if (error is not null)
+                return ServiceResult.Fail(error);
+
+            existing.Diagnosis = note.Diagnosis.Trim();
+            existing.Treatment = Clean(note.Treatment);
+            existing.Notes = Clean(note.Notes);
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        public async Task<ServiceResult> DeleteAsync(int id)
+        {
+            var appointment = await db.Appointments.FindAsync(id);
+            if (appointment is null)
+                return ServiceResult.Fail("Appointment not found.");
+
+            // Approved and completed appointments are the clinic's records, so they stay.
+            if (appointment.Status is not (AppointmentStatus.Rejected or AppointmentStatus.Cancelled))
+                return ServiceResult.Fail("Only rejected or cancelled appointments can be deleted.");
+
+            db.Appointments.Remove(appointment);
+            await db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+
+        // Used by the pages to show only the buttons that would work.
+        public static bool CanApprove(Appointment a) =>
+            a.Status == AppointmentStatus.Pending && a.StartTime > DateTime.Now;
+
+        public static bool CanReject(Appointment a) => CanCancel(a);
+
+        public static bool CanComplete(Appointment a) =>
+            a.Status == AppointmentStatus.Approved && a.StartTime <= DateTime.Now;
+
+        public static bool CanDelete(Appointment a) =>
+            a.Status is AppointmentStatus.Rejected or AppointmentStatus.Cancelled;
+
         public static string FullVetName(Veterinarian vet) =>
             $"{vet.Title} {vet.User?.FullName}".Trim();
 
@@ -220,7 +354,32 @@ namespace VetClinic.Services
                 .Include(a => a.Pet)
                 .Include(a => a.ClinicService)
                 .Include(a => a.Veterinarian!.User)
+                .Include(a => a.ExaminationNote)
                 .Where(a => a.Pet!.OwnerId == ownerId);
+
+        // Appointments a vet (or, with null, the admin) may see, with everything the pages show.
+        private IQueryable<Appointment> StaffAppointments(int? vetId) =>
+            db.Appointments
+                .Include(a => a.Pet!.Owner)
+                .Include(a => a.ClinicService)
+                .Include(a => a.Veterinarian!.User)
+                .Include(a => a.ExaminationNote)
+                .Where(a => vetId == null || a.VeterinarianId == vetId);
+
+        private Task<Appointment?> FindForStaffAsync(int? vetId, int id) =>
+            db.Appointments.FirstOrDefaultAsync(a => a.Id == id && (vetId == null || a.VeterinarianId == vetId));
+
+        private static string? CheckNote(ExaminationNote note)
+        {
+            if (string.IsNullOrWhiteSpace(note.Diagnosis))
+                return "Diagnosis is required.";
+            if (note.Diagnosis.Trim().Length > 500 || note.Treatment?.Length > 1000 || note.Notes?.Length > 2000)
+                return "The note is too long.";
+            return null;
+        }
+
+        private static string? Clean(string? text) =>
+            string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
         private Task<ClinicWorkingHour?> GetOpenClinicDayAsync(DayOfWeek day) =>
             db.ClinicWorkingHours.FirstOrDefaultAsync(h => h.DayOfWeek == day && !h.IsClosed);

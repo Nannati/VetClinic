@@ -1,0 +1,32 @@
+@model Appointment
+@using VetClinic.Services
+@{
+    ViewData["Title"] = "Appointment";
+}
+
+<h1 class="h3 mb-3">Appointment <partial name="_StatusBadge" model="Model.Status" /></h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <partial name="_AppointmentInfo" model="Model" />
+
+        <div class="mt-3 d-flex flex-wrap gap-2 align-items-start">
+            <partial name="_ReviewButtons" model="Model" />
+
+            @if (AppointmentService.CanDelete(Model))
+            {
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+                      data-confirm="Delete this appointment for good?">
+                    <button type="submit" class="btn btn-outline-danger">Delete</button>
+                </form>
+            }
+
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to Appointments</a>
+        </div>
+    </div>
+</div>
+
+@if (Model.ExaminationNote is not null)
+{
+    <partial name="_ExamNote" model="Model.ExaminationNote" />
+}

@@ -1,0 +1,44 @@
+@model ExaminationNote
+@{
+    // Used for both "Complete" (new note) and "EditNote" (change the note).
+    var appointment = (Appointment)ViewData["Appointment"]!;
+    var action = (string)ViewData["FormAction"]!;
+    var title = action == "Complete" ? "Complete Appointment" : "Edit Examination Note";
+    ViewData["Title"] = title;
+}
+
+<h1 class="h3 mb-3">@title</h1>
+<p class="text-muted">
+    @appointment.Pet!.Name · @appointment.ClinicService!.Name · @appointment.StartTime.ToString("d MMM yyyy, HH:mm")
+</p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="@action" asp-route-id="@appointment.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Diagnosis" class="form-label"></label>
+                <textarea asp-for="Diagnosis" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Diagnosis" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Treatment" class="form-label"></label>
+                <textarea asp-for="Treatment" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Treatment" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@(action == "Complete" ? "Complete Appointment" : "Save")</button>
+            <a asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

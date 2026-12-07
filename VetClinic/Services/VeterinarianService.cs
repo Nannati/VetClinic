@@ -15,6 +15,12 @@ namespace VetClinic.Services
         public Task<Veterinarian?> GetAsync(int id) =>
             VetsWithDetails().FirstOrDefaultAsync(v => v.Id == id);
 
+        public Task<int?> GetIdByUserIdAsync(string userId) =>
+            db.Veterinarians
+                .Where(v => v.UserId == userId)
+                .Select(v => (int?)v.Id)
+                .FirstOrDefaultAsync();
+
         public async Task<(ServiceResult Result, int VetId)> CreateAsync(
             string email, string password, VeterinarianInput input)
         {

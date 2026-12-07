@@ -47,3 +47,9 @@
         <a asp-action="Index" class="btn btn-outline-secondary">Back to My Appointments</a>
     </div>
 </div>
+
+@* The vet's note, once the appointment is completed. *@
+@if (Model.ExaminationNote is not null)
+{
+    <partial name="_ExamNote" model="Model.ExaminationNote" />
+}

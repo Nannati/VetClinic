@@ -1,0 +1,18 @@
+@model ExaminationNote
+@* The vet's examination note. Shown to the vet, the admin and the pet owner. *@
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header fw-semibold">Examination Note</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Diagnosis)</dt>
+            <dd class="col-sm-9">@Model.Diagnosis</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Treatment)</dt>
+            <dd class="col-sm-9">@(Model.Treatment ?? "-")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Notes)</dt>
+            <dd class="col-sm-9">@(Model.Notes ?? "-")</dd>
+            <dt class="col-sm-3">Written</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("d MMM yyyy, HH:mm")</dd>
+        </dl>
+    </div>
+</div>

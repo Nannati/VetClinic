@@ -19,5 +19,21 @@ namespace VetClinic.Services
         Task<List<Appointment>> GetOwnerAppointmentsAsync(string ownerId);
         Task<Appointment?> GetOwnerAppointmentAsync(string ownerId, int id);
         Task<ServiceResult> CancelAsync(string ownerId, int id);
+
+        // ---------- Vets and admin ----------
+        // vetId = the logged-in vet's id, so a vet only reaches their own appointments.
+        // vetId = null means "all vets" and is only passed by the admin pages.
+
+        Task<List<Appointment>> GetStaffAppointmentsAsync(int? vetId, AppointmentStatus? status, DateOnly? date);
+        Task<Appointment?> GetStaffAppointmentAsync(int? vetId, int id);
+        Task<ServiceResult> ApproveAsync(int? vetId, int id);
+        Task<ServiceResult> RejectAsync(int? vetId, int id, string? reason);
+
+        // Only the appointment's own vet completes it and writes the examination note.
+        Task<ServiceResult> CompleteAsync(int vetId, int id, ExaminationNote note);
+        Task<ServiceResult> UpdateNoteAsync(int vetId, int id, ExaminationNote note);
+
+        // Admin only: removes a rejected or cancelled appointment for good.
+        Task<ServiceResult> DeleteAsync(int id);
     }
 }

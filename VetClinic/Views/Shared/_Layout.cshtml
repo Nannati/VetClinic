@@ -32,6 +32,12 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">Appointments</a>
                             </li>
                         }
+                        @if (User.IsInRole(VetClinic.Data.Roles.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Schedule" asp-action="Index">My Schedule</a>
+                            </li>
+                        }
                         @if (User.IsInRole(VetClinic.Data.Roles.Admin))
                         {
                             <li class="nav-item">

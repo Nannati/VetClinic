@@ -1,0 +1,34 @@
+@model Appointment
+@* Appointment details shown to vets and the admin (with the owner's contact details). *@
+
+<dl class="row mb-0">
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("dddd, d MMMM yyyy")</dd>
+    <dt class="col-sm-3">Time</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes min)</dd>
+    <dt class="col-sm-3">Pet</dt>
+    <dd class="col-sm-9">@Model.Pet!.Name (@Model.Pet.Species@(Model.Pet.Breed is null ? "" : $", {Model.Pet.Breed}"), @Model.Pet.AgeText, @Model.Pet.WeightKg.ToString("0.##") kg)</dd>
+    <dt class="col-sm-3">Owner</dt>
+    <dd class="col-sm-9">
+        @Model.Pet.Owner?.FullName
+        <div class="small text-muted">@Model.Pet.Owner?.Email @(Model.Pet.Owner?.PhoneNumber is null ? "" : $"· {Model.Pet.Owner.PhoneNumber}")</div>
+    </dd>
+    <dt class="col-sm-3">Service</dt>
+    <dd class="col-sm-9">@Model.ClinicService!.Name</dd>
+    <dt class="col-sm-3">Veterinarian</dt>
+    <dd class="col-sm-9">@VetClinic.Services.AppointmentService.FullVetName(Model.Veterinarian!)</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Price)</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("N2")</dd>
+    @if (Model.OwnerNote is not null)
+    {
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.OwnerNote)</dt>
+        <dd class="col-sm-9">@Model.OwnerNote</dd>
+    }
+    @if (Model.RejectionReason is not null)
+    {
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.RejectionReason)</dt>
+        <dd class="col-sm-9">@Model.RejectionReason</dd>
+    }
+    <dt class="col-sm-3">Requested</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("d MMM yyyy, HH:mm")</dd>
+</dl>

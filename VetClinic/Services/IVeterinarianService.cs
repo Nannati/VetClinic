@@ -15,6 +15,9 @@ namespace VetClinic.Services
         Task<List<Veterinarian>> GetAllAsync();
         Task<Veterinarian?> GetAsync(int id);
 
+        // The vet profile of a login account, or null if the account is not a vet.
+        Task<int?> GetIdByUserIdAsync(string userId);
+
         // VetId is only meaningful when Result.Succeeded is true.
         Task<(ServiceResult Result, int VetId)> CreateAsync(string email, string password, VeterinarianInput input);
         Task<ServiceResult> UpdateAsync(int id, VeterinarianInput input);

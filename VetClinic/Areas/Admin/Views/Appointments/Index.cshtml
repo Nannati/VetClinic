@@ -1,0 +1,10 @@
+@model StaffAppointmentListViewModel
+@{
+    ViewData["Title"] = "Appointments";
+    ViewData["ShowVet"] = true;
+}
+
+<h1 class="h3 mb-3">Appointments</h1>
+
+<partial name="_AppointmentFilter" model="Model" />
+<partial name="_StaffAppointmentTable" model="Model.Appointments" view-data="ViewData" />

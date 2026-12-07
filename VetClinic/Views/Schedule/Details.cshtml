@@ -1,0 +1,36 @@
+@model Appointment
+@using VetClinic.Services
+@{
+    ViewData["Title"] = "Appointment";
+}
+
+<partial name="_Alerts" />
+
+<h1 class="h3 mb-3">Appointment <partial name="_StatusBadge" model="Model.Status" /></h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <partial name="_AppointmentInfo" model="Model" />
+
+        <div class="mt-3 d-flex flex-wrap gap-2 align-items-start">
+            <partial name="_ReviewButtons" model="Model" />
+
+            @if (AppointmentService.CanComplete(Model))
+            {
+                <a class="btn btn-primary" asp-action="Complete" asp-route-id="@Model.Id">Complete and Write Note</a>
+            }
+            else if (Model.Status == AppointmentStatus.Approved)
+            {
+                <span class="text-muted small align-self-center">You can complete it once the appointment has started.</span>
+            }
+
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to My Schedule</a>
+        </div>
+    </div>
+</div>
+
+@if (Model.ExaminationNote is not null)
+{
+    <partial name="_ExamNote" model="Model.ExaminationNote" />
+    <a class="btn btn-sm btn-outline-primary mt-2" asp-action="EditNote" asp-route-id="@Model.Id">Edit Note</a>
+}

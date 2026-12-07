@@ -1,0 +1,32 @@
+@model StaffAppointmentListViewModel
+@* Filters for the appointment lists. A GET form: the choices go into the URL,
+   and the page reloads as soon as one changes (data-auto-submit in site.js). *@
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3" data-auto-submit>
+    <div class="col-sm-3">
+        <label for="status" class="form-label small">Status</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+            <option value="">All</option>
+            @foreach (var s in Enum.GetValues<AppointmentStatus>())
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <label for="date" class="form-label small">Day</label>
+        <input type="date" id="date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+    </div>
+    @if (Model.Vets.Count > 0)
+    {
+        <div class="col-sm-3">
+            <label for="vetId" class="form-label small">Veterinarian</label>
+            <select id="vetId" name="vetId" asp-items="Model.Vets" class="form-select form-select-sm">
+                <option value="">All</option>
+            </select>
+        </div>
+    }
+    <div class="col-sm-3">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Clear filters</a>
+    </div>
+</form>

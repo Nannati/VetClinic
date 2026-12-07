@@ -1,0 +1,28 @@
+@model Appointment
+@using VetClinic.Services
+@* Approve and Reject, shared by the vet's and the admin's details pages.
+   asp-action without asp-controller posts to the controller that showed the page. *@
+
+@if (AppointmentService.CanApprove(Model))
+{
+    <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <button type="submit" class="btn btn-success">Approve</button>
+    </form>
+}
+
+@if (AppointmentService.CanReject(Model))
+{
+    <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#reject-box">Reject</button>
+
+    @* Hidden until "Reject" is clicked (Bootstrap collapse). *@
+    <div class="collapse mt-3" id="reject-box">
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="card card-body">
+            <label for="reason" class="form-label">Reason (the pet owner will see it)</label>
+            <textarea id="reason" name="reason" class="form-control mb-2" rows="2" maxlength="500" required
+                      placeholder="Example: The vet is not available that day. Please book another time."></textarea>
+            <div>
+                <button type="submit" class="btn btn-danger">Reject Appointment</button>
+            </div>
+        </form>
+    </div>
+}
