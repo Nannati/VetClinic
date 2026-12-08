@@ -15,6 +15,9 @@ namespace VetClinic.Services
         Task<List<Veterinarian>> GetAllAsync();
         Task<Veterinarian?> GetAsync(int id);
 
+        // Vets filtered by a service they offer and/or a specialty (null = no filter).
+        Task<List<Veterinarian>> SearchAsync(int? serviceId, int? specialtyId);
+
         // The vet profile of a login account, or null if the account is not a vet.
         Task<int?> GetIdByUserIdAsync(string userId);
 

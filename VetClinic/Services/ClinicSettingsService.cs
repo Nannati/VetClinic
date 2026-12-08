@@ -24,7 +24,7 @@ namespace VetClinic.Services
         {
             var clinic = await GetAsync();
             if (clinic is null)
-                return ServiceResult.Fail("Clinic not found.");
+                return ServiceResult.NotFound("Clinic not found.");
 
             // Check every day first, so nothing is changed if one of them is wrong.
             var vetHours = await db.VetAvailabilities.ToListAsync();

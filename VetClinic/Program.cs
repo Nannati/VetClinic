@@ -1,6 +1,10 @@
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VetClinic.Api;
 using VetClinic.Data;
+using VetClinic.Mcp;
 using VetClinic.Models;
 using VetClinic.Services;
 
@@ -28,6 +32,34 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Second way to log in, for the REST API and MCP: "Authorization: Bearer <token>".
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, TokenAuthenticationHandler>(TokenAuthenticationHandler.SchemeName, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(ApiAuth.McpPolicy, policy => policy
+        .AddAuthenticationSchemes(TokenAuthenticationHandler.SchemeName)
+        .RequireAuthenticatedUser());
+
+// The website sends people to the login page; API and MCP clients get 401/403 instead.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    static bool IsApi(HttpRequest request) =>
+        request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/mcp");
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (IsApi(context.Request)) context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (IsApi(context.Request)) context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
 builder.Services.AddControllersWithViews(options =>
 {
     // Short versions of the built-in model binding messages (e.g. text typed into a number field).
@@ -36,7 +68,9 @@ builder.Services.AddControllersWithViews(options =>
     messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' is not valid for {field}.");
     messages.SetValueMustNotBeNullAccessor(field => $"{field} is required.");
     messages.SetMissingBindRequiredValueAccessor(field => $"{field} is required.");
-});
+})
+// API JSON shows enums as text ("Pending") instead of numbers.
+.AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Service layer: business rules shared by MVC pages, the REST API and MCP tools.
 builder.Services.AddScoped<ICatalogService, CatalogService>();
@@ -46,6 +80,14 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddSingleton<IPhotoStorage, PhotoStorage>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
+
+// MCP server: lets AI assistants call the tools in Mcp/ClinicTools.cs over HTTP.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<ClinicTools>();
 
 var app = builder.Build();
 
@@ -90,5 +132,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// MCP endpoint, only with an access token.
+app.MapMcp("/mcp").RequireAuthorization(ApiAuth.McpPolicy);
 
 app.Run();

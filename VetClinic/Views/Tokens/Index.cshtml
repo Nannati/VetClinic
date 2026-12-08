@@ -1,0 +1,77 @@
+@model List<ApiToken>
+@{
+    ViewData["Title"] = "Access Tokens";
+    var newToken = TempData["NewToken"] as string;
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+<partial name="_Alerts" />
+
+<h1 class="h3 mb-2">Access Tokens</h1>
+<p class="text-body-secondary">
+    A token lets another program act as you: the REST API (<code>@baseUrl/api</code>)
+    or an AI assistant connected to the MCP server (<code>@baseUrl/mcp</code>).
+    Send it in the header <code>Authorization: Bearer &lt;token&gt;</code>.
+    Keep it secret and delete it when you no longer need it.
+</p>
+
+@if (newToken is not null)
+{
+    <div class="alert alert-success">
+        <div class="fw-semibold mb-2">Your new token. Copy it now: it will not be shown again.</div>
+        <div class="input-group">
+            <input id="new-token" class="form-control font-monospace" value="@newToken" readonly />
+            <button class="btn btn-outline-secondary" type="button" data-copy="#new-token">Copy</button>
+        </div>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="Create" method="post" class="row g-2 align-items-end">
+            <div class="col-sm-8 col-md-6">
+                <label for="name" class="form-label">New token name</label>
+                <input id="name" name="name" class="form-control" maxlength="50" required placeholder="e.g. My AI assistant" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Create Token</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">You have no tokens yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Created</th>
+                    <th>Last used</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var token in Model)
+                {
+                    <tr>
+                        <td>@token.Name</td>
+                        <td>@token.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@(token.LastUsedAt?.ToString("dd MMM yyyy HH:mm") ?? "Never")</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@token.Id" method="post" class="d-inline"
+                                  data-confirm="Delete the token '@token.Name'? Apps using it will stop working.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -13,4 +13,12 @@ $(function () {
             e.preventDefault();
         }
     });
+
+    // Buttons with data-copy="#input-id" copy that input's text to the clipboard.
+    $("[data-copy]").on("click", function () {
+        var button = $(this);
+        navigator.clipboard.writeText($(button.data("copy")).val()).then(function () {
+            button.text("Copied");
+        });
+    });
 });

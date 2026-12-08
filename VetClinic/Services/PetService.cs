@@ -44,7 +44,7 @@ namespace VetClinic.Services
         {
             var existing = await GetPetAsync(ownerId, pet.Id);
             if (existing is null)
-                return ServiceResult.Fail("Pet not found.");
+                return ServiceResult.NotFound("Pet not found.");
 
             if (photo is not null)
             {
@@ -81,7 +81,7 @@ namespace VetClinic.Services
         {
             var pet = await GetPetAsync(ownerId, id);
             if (pet is null)
-                return ServiceResult.Fail("Pet not found.");
+                return ServiceResult.NotFound("Pet not found.");
 
             // Appointments are the clinic's history, so a pet that has any is kept.
             if (await db.Appointments.AnyAsync(a => a.PetId == id))

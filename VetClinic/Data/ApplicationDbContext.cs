@@ -17,6 +17,7 @@ namespace VetClinic.Data
         public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
         public DbSet<ExaminationNote> ExaminationNotes => Set<ExaminationNote>();
+        public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -75,6 +76,15 @@ namespace VetClinic.Data
                 .HasForeignKey<ExaminationNote>(n => n.AppointmentId)
                 .OnDelete(DeleteBehavior.Cascade);
             builder.Entity<ExaminationNote>().HasIndex(n => n.AppointmentId).IsUnique();
+
+            // Tokens are looked up by their hash on every API/MCP request, so the hash is indexed.
+            // Deleting a user deletes their tokens.
+            builder.Entity<ApiToken>().HasIndex(t => t.TokenHash).IsUnique();
+            builder.Entity<ApiToken>()
+                .HasOne(t => t.User)
+                .WithMany()
+                .HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Store the status as text ("Pending", "Approved"...) so the database is readable.
             builder.Entity<Appointment>().Property(a => a.Status).HasConversion<string>().HasMaxLength(20);

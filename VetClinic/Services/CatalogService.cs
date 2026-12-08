@@ -32,7 +32,7 @@ namespace VetClinic.Services
         {
             var existing = await db.ClinicServices.FindAsync(service.Id);
             if (existing is null)
-                return ServiceResult.Fail("Service not found.");
+                return ServiceResult.NotFound("Service not found.");
 
             if (await ServiceNameExistsAsync(service.Name, exceptId: service.Id))
                 return ServiceResult.Fail("A service with this name already exists.");
@@ -53,7 +53,7 @@ namespace VetClinic.Services
         {
             var service = await db.ClinicServices.FindAsync(id);
             if (service is null)
-                return ServiceResult.Fail("Service not found.");
+                return ServiceResult.NotFound("Service not found.");
 
             // Appointments reference the service, so deleting it would break their history.
             if (await db.Appointments.AnyAsync(a => a.ClinicServiceId == id))
@@ -93,7 +93,7 @@ namespace VetClinic.Services
         {
             var existing = await db.Specialties.FindAsync(specialty.Id);
             if (existing is null)
-                return ServiceResult.Fail("Specialty not found.");
+                return ServiceResult.NotFound("Specialty not found.");
 
             if (await SpecialtyNameExistsAsync(specialty.Name, exceptId: specialty.Id))
                 return ServiceResult.Fail("A specialty with this name already exists.");
@@ -107,7 +107,7 @@ namespace VetClinic.Services
         {
             var specialty = await db.Specialties.FindAsync(id);
             if (specialty is null)
-                return ServiceResult.Fail("Specialty not found.");
+                return ServiceResult.NotFound("Specialty not found.");
 
             // Removing a specialty only removes the vet-specialty links; vets stay.
             db.Specialties.Remove(specialty);

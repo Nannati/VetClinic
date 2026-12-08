@@ -86,18 +86,18 @@ namespace VetClinic.Services
 
                 var pet = await db.Pets.FirstOrDefaultAsync(p => p.Id == request.PetId && p.OwnerId == ownerId);
                 if (pet is null)
-                    return Fail("Pet not found.");
+                    return (ServiceResult.NotFound("Pet not found."), 0);
 
                 var service = await db.ClinicServices.FirstOrDefaultAsync(x => x.Id == request.ClinicServiceId && x.IsActive);
                 if (service is null)
-                    return Fail("Service not found.");
+                    return (ServiceResult.NotFound("Service not found."), 0);
 
                 var vet = await db.Veterinarians
                     .Include(v => v.Services)
                     .Include(v => v.Availabilities)
                     .FirstOrDefaultAsync(v => v.Id == request.VeterinarianId);
                 if (vet is null)
-                    return Fail("Veterinarian not found.");
+                    return (ServiceResult.NotFound("Veterinarian not found."), 0);
 
                 var end = start.AddMinutes(service.DurationMinutes);
                 var error = await CheckTimeAsync(vet, service, pet, start, end);
@@ -193,7 +193,7 @@ namespace VetClinic.Services
             var appointment = await db.Appointments
                 .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
             if (appointment is null)
-                return ServiceResult.Fail("Appointment not found.");
+                return ServiceResult.NotFound("Appointment not found.");
 
             if (!CanCancel(appointment))
                 return ServiceResult.Fail("Only upcoming pending or approved appointments can be cancelled.");
@@ -236,7 +236,7 @@ namespace VetClinic.Services
         {
             var appointment = await FindForStaffAsync(vetId, id);
             if (appointment is null)
-                return ServiceResult.Fail("Appointment not found.");
+                return ServiceResult.NotFound("Appointment not found.");
 
             if (appointment.Status != AppointmentStatus.Pending)
                 return ServiceResult.Fail("Only pending appointments can be approved.");
@@ -253,7 +253,7 @@ namespace VetClinic.Services
         {
             var appointment = await FindForStaffAsync(vetId, id);
             if (appointment is null)
-                return ServiceResult.Fail("Appointment not found.");
+                return ServiceResult.NotFound("Appointment not found.");
 
             if (!CanReject(appointment))
                 return ServiceResult.Fail("Only upcoming pending or approved appointments can be rejected.");
@@ -275,7 +275,7 @@ namespace VetClinic.Services
         {
             var appointment = await FindForStaffAsync(vetId, id);
             if (appointment is null)
-                return ServiceResult.Fail("Appointment not found.");
+                return ServiceResult.NotFound("Appointment not found.");
 
             if (!CanComplete(appointment))
                 return ServiceResult.Fail("Only approved appointments that have already started can be completed.");
@@ -303,7 +303,7 @@ namespace VetClinic.Services
             var existing = await db.ExaminationNotes
                 .FirstOrDefaultAsync(n => n.AppointmentId == id && n.Appointment!.VeterinarianId == vetId);
             if (existing is null)
-                return ServiceResult.Fail("Examination note not found.");
+                return ServiceResult.NotFound("Examination note not found.");
 
             var error = CheckNote(note);
             if (error is not null)
@@ -320,7 +320,7 @@ namespace VetClinic.Services
         {
             var appointment = await db.Appointments.FindAsync(id);
             if (appointment is null)
-                return ServiceResult.Fail("Appointment not found.");
+                return ServiceResult.NotFound("Appointment not found.");
 
             // Approved and completed appointments are the clinic's records, so they stay.
             if (appointment.Status is not (AppointmentStatus.Rejected or AppointmentStatus.Cancelled))

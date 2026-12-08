@@ -7,7 +7,12 @@ namespace VetClinic.Services
         public bool Succeeded { get; private init; }
         public string? Error { get; private init; }
 
+        // True when the failure means "this does not exist (for you)".
+        // The REST API answers 404 for these and 400 for other failures.
+        public bool IsNotFound { get; private init; }
+
         public static ServiceResult Success() => new() { Succeeded = true };
         public static ServiceResult Fail(string error) => new() { Succeeded = false, Error = error };
+        public static ServiceResult NotFound(string error) => new() { Succeeded = false, Error = error, IsNotFound = true };
     }
 }

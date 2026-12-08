@@ -15,6 +15,18 @@ namespace VetClinic.Services
         public Task<Veterinarian?> GetAsync(int id) =>
             VetsWithDetails().FirstOrDefaultAsync(v => v.Id == id);
 
+        public Task<List<Veterinarian>> SearchAsync(int? serviceId, int? specialtyId)
+        {
+            // Each filter adds a WHERE condition only when it is given.
+            var query = VetsWithDetails();
+            if (serviceId is not null)
+                query = query.Where(v => v.Services.Any(s => s.Id == serviceId));
+            if (specialtyId is not null)
+                query = query.Where(v => v.Specialties.Any(s => s.Id == specialtyId));
+
+            return query.OrderBy(v => v.User!.FullName).ToListAsync();
+        }
+
         public Task<int?> GetIdByUserIdAsync(string userId) =>
             db.Veterinarians
                 .Where(v => v.UserId == userId)
@@ -64,7 +76,7 @@ namespace VetClinic.Services
 
             var vet = await GetAsync(id);
             if (vet is null)
-                return ServiceResult.Fail("Veterinarian not found.");
+                return ServiceResult.NotFound("Veterinarian not found.");
 
             vet.User!.FullName = input.FullName.Trim();
             vet.Title = input.Title;
@@ -79,7 +91,7 @@ namespace VetClinic.Services
         {
             var vet = await GetAsync(id);
             if (vet is null)
-                return ServiceResult.Fail("Veterinarian not found.");
+                return ServiceResult.NotFound("Veterinarian not found.");
 
             if (await db.Appointments.AnyAsync(a => a.VeterinarianId == id))
                 return ServiceResult.Fail("This veterinarian has appointments, so they can't be deleted.");
@@ -108,7 +120,7 @@ namespace VetClinic.Services
                 return ServiceResult.Fail("End time must be after start time.");
 
             if (!await db.Veterinarians.AnyAsync(v => v.Id == vetId))
-                return ServiceResult.Fail("Veterinarian not found.");
+                return ServiceResult.NotFound("Veterinarian not found.");
 
             // Single-clinic project: there is one working-hour row per day.
             var clinicDay = await db.ClinicWorkingHours.FirstOrDefaultAsync(h => h.DayOfWeek == day);
@@ -142,7 +154,7 @@ namespace VetClinic.Services
             var availability = await db.VetAvailabilities
                 .FirstOrDefaultAsync(a => a.Id == availabilityId && a.VeterinarianId == vetId);
             if (availability is null)
-                return ServiceResult.Fail("Availability not found.");
+                return ServiceResult.NotFound("Availability not found.");
 
             db.VetAvailabilities.Remove(availability);
             await db.SaveChangesAsync();

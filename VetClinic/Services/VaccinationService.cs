@@ -16,7 +16,7 @@ namespace VetClinic.Services
         {
             var pet = await db.Pets.FirstOrDefaultAsync(p => p.Id == vaccination.PetId && p.OwnerId == ownerId);
             if (pet is null)
-                return ServiceResult.Fail("Pet not found.");
+                return ServiceResult.NotFound("Pet not found.");
 
             var error = CheckDates(pet, vaccination);
             if (error is not null)
@@ -31,7 +31,7 @@ namespace VetClinic.Services
         {
             var existing = await GetAsync(ownerId, vaccination.Id);
             if (existing is null)
-                return ServiceResult.Fail("Vaccination record not found.");
+                return ServiceResult.NotFound("Vaccination record not found.");
 
             var error = CheckDates(existing.Pet!, vaccination);
             if (error is not null)
@@ -51,7 +51,7 @@ namespace VetClinic.Services
         {
             var vaccination = await GetAsync(ownerId, id);
             if (vaccination is null)
-                return ServiceResult.Fail("Vaccination record not found.");
+                return ServiceResult.NotFound("Vaccination record not found.");
 
             db.Vaccinations.Remove(vaccination);
             await db.SaveChangesAsync();
