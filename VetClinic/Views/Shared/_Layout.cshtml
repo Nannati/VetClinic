@@ -1,4 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@{
+    // Marks the navbar link of the page you are on. area: "" or "Admin"; controllers: optional list.
+    string Active(string area, params string[] controllers)
+    {
+        var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var match = string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase)
+                    && (controllers.Length == 0 || controllers.Contains(currentController, StringComparer.OrdinalIgnoreCase));
+        return match ? "active" : "";
+    }
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -6,48 +17,46 @@
     <title>@ViewData["Title"] - VetClinic</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinic.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm app-navbar border-bottom mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-mark">&#128062;</span> VetClinic</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+        <nav class="navbar navbar-expand-md app-navbar border-bottom mb-4">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <partial name="_Logo" />
+                    <span>VetClinic</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="main-nav" class="navbar-collapse collapse">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Active("", "Home")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Home</a>
                         </li>
                         @if (User.IsInRole(VetClinic.Data.Roles.Member))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index">My Pets</a>
+                                <a class="nav-link @Active("", "Pets", "Vaccinations")" asp-area="" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i> My Pets</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">Appointments</a>
+                                <a class="nav-link @Active("", "Appointments")" asp-area="" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar3"></i> Appointments</a>
                             </li>
                         }
                         @if (User.IsInRole(VetClinic.Data.Roles.Veterinarian))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Schedule" asp-action="Index">My Schedule</a>
+                                <a class="nav-link @Active("", "Schedule")" asp-area="" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check"></i> My Schedule</a>
                             </li>
                         }
                         @if (User.IsInRole(VetClinic.Data.Roles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
-                            </li>
-                        }
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Tokens" asp-action="Index">Access Tokens</a>
+                                <a class="nav-link @Active("Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Panel</a>
                             </li>
                         }
                     </ul>

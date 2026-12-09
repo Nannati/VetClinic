@@ -6,21 +6,21 @@
 }
 
 <div class="row g-4">
-    <aside class="col-12 col-md-3 col-lg-2">
+    <aside class="col-12 col-md-4 col-lg-3">
         <div class="card shadow-sm">
             <div class="card-header fw-semibold">Admin Panel</div>
-            <nav class="nav nav-pills flex-column p-2 gap-1">
-                <a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Overview</a>
-                <a class="nav-link @Active("Clinic")" asp-area="Admin" asp-controller="Clinic" asp-action="Index">Clinic and Hours</a>
-                <a class="nav-link @Active("Appointments")" asp-area="Admin" asp-controller="Appointments" asp-action="Index">Appointments</a>
-                <a class="nav-link @Active("Veterinarians")" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">Veterinarians</a>
-                <a class="nav-link @Active("Services")" asp-area="Admin" asp-controller="Services" asp-action="Index">Services</a>
-                <a class="nav-link @Active("Specialties")" asp-area="Admin" asp-controller="Specialties" asp-action="Index">Specialties</a>
+            <nav class="nav nav-pills flex-column p-2 gap-1 text-nowrap">
+                <a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid me-2"></i>Overview</a>
+                <a class="nav-link @Active("Clinic")" asp-area="Admin" asp-controller="Clinic" asp-action="Index"><i class="bi bi-clock me-2"></i>Clinic and Hours</a>
+                <a class="nav-link @Active("Appointments")" asp-area="Admin" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar3 me-2"></i>Appointments</a>
+                <a class="nav-link @Active("Veterinarians")" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index"><i class="bi bi-person-badge me-2"></i>Veterinarians</a>
+                <a class="nav-link @Active("Services")" asp-area="Admin" asp-controller="Services" asp-action="Index"><i class="bi bi-list-check me-2"></i>Services</a>
+                <a class="nav-link @Active("Specialties")" asp-area="Admin" asp-controller="Specialties" asp-action="Index"><i class="bi bi-award me-2"></i>Specialties</a>
             </nav>
         </div>
     </aside>
 
-    <section class="col-12 col-md-9 col-lg-10">
+    <section class="col-12 col-md-8 col-lg-9">
         <partial name="_Alerts" />
 
         @RenderBody()

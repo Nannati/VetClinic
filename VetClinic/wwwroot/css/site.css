@@ -244,3 +244,57 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   color: var(--vc-purple-600);
   font-weight: 600;
 }
+
+/* Navbar links: icon + text, the current page is purple */
+.app-navbar {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.app-navbar .navbar-brand {
+  font-weight: 700;
+  color: var(--vc-text);
+}
+
+.app-navbar .nav-link {
+  color: var(--vc-muted);
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
+
+.app-navbar .nav-link .bi {
+  margin-right: 0.25rem;
+}
+
+.app-navbar .nav-link:hover {
+  color: var(--vc-text);
+  background-color: #F4F3FA;
+}
+
+.app-navbar .nav-link.active {
+  color: var(--vc-purple-600);
+  background-color: var(--vc-purple-50);
+}
+
+/* Round initials avatar in the user menu */
+.avatar {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vc-purple-50);
+  color: var(--vc-purple-800);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--vc-border);
+  --bs-dropdown-link-active-bg: var(--vc-purple-50);
+  --bs-dropdown-link-active-color: var(--vc-purple-800);
+  border-radius: 0.75rem;
+}
