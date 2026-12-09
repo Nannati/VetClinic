@@ -216,33 +216,62 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 /* Home page */
-.hero {
-  background-color: #FFFFFF;
-  border: 1px solid var(--vc-border);
-  border-radius: 1rem;
+.hero-photo {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 1.25rem;
+  display: block;
 }
 
-.hero-paw {
-  font-size: 7rem;
-  line-height: 1;
-  opacity: 0.35;
+.hero-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vc-purple-100);
+}
+
+.hero-photo-empty .app-logo {
+  width: 120px;
+  height: 120px;
+  opacity: 0.85;
 }
 
 .feature-icon {
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
   background-color: var(--vc-purple-50);
-  color: var(--vc-purple-800);
-  font-size: 1.4rem;
+  color: var(--vc-purple-600);
+  font-size: 1.3rem;
+}
+
+.service-card {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.service-card:hover {
+  border-color: var(--vc-purple-200);
+  transform: translateY(-2px);
 }
 
 .price-tag {
   color: var(--vc-purple-600);
   font-weight: 600;
+}
+
+.avatar-lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.cta-band {
+  background-color: var(--vc-purple-600);
+  border-radius: 1.25rem;
 }
 
 /* Navbar links: icon + text, the current page is purple */
