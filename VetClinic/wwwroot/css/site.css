@@ -9,7 +9,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.25rem rgba(175, 169, 236, 0.35);
 }
 
 html {
@@ -18,7 +18,9 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -47,4 +49,184 @@ body {
 
 .pet-photo-small {
   max-height: 120px;
+}
+
+/* ---------------------------------------------------------------
+   Dark purple theme
+   Bootstrap's dark mode (data-bs-theme="dark" on <html>) with our
+   own colors. Bootstrap reads these CSS variables everywhere, so
+   changing them here recolors every page.
+   --------------------------------------------------------------- */
+[data-bs-theme="dark"] {
+  --vc-page: #17142B;
+  --vc-card: #211C40;
+  --vc-nav: #26215C;
+  --vc-border: #3C3489;
+  --vc-accent: #AFA9EC;
+  --vc-accent-hover: #CECBF6;
+  --vc-accent-text: #26215C;
+
+  --bs-body-bg: var(--vc-page);
+  --bs-body-bg-rgb: 23, 20, 43;
+  --bs-body-color: #E4E1F5;
+  --bs-secondary-color: rgba(228, 225, 245, 0.7);
+  --bs-secondary-bg: var(--vc-card);
+  --bs-tertiary-bg: var(--vc-nav);
+  --bs-border-color: var(--vc-border);
+  --bs-emphasis-color: #FFFFFF;
+  --bs-code-color: #CECBF6;
+
+  --bs-link-color: var(--vc-accent);
+  --bs-link-color-rgb: 175, 169, 236;
+  --bs-link-hover-color: var(--vc-accent-hover);
+  --bs-link-hover-color-rgb: 206, 203, 246;
+
+  --bs-primary: var(--vc-accent);
+  --bs-primary-rgb: 175, 169, 236;
+  --bs-primary-text-emphasis: var(--vc-accent-hover);
+  --bs-primary-bg-subtle: var(--vc-nav);
+  --bs-primary-border-subtle: var(--vc-border);
+}
+
+body {
+  background: radial-gradient(1200px 500px at 50% -200px, #2A2360 0%, var(--vc-page) 70%) no-repeat, var(--vc-page);
+}
+
+/* Navbar */
+.app-navbar {
+  background-color: var(--vc-nav);
+  border-color: var(--vc-border) !important;
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .nav-link {
+  color: #E4E1F5;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+  color: var(--vc-accent);
+}
+
+.brand-mark {
+  filter: grayscale(1) brightness(2);
+}
+
+/* Cards, tables and form fields */
+.card {
+  --bs-card-bg: var(--vc-card);
+  --bs-card-border-color: var(--vc-border);
+  --bs-card-cap-bg: rgba(60, 52, 137, 0.35);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--vc-border);
+  --bs-table-hover-bg: rgba(175, 169, 236, 0.06);
+}
+
+.table > thead th {
+  color: var(--vc-accent);
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  background-color: #1D1838;
+  border-color: var(--vc-border);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #1D1838;
+  border-color: var(--vc-accent);
+}
+
+.form-check-input:checked {
+  background-color: var(--vc-accent);
+  border-color: var(--vc-accent);
+}
+
+/* Buttons: light purple with dark text */
+.btn-primary {
+  --bs-btn-color: var(--vc-accent-text);
+  --bs-btn-bg: var(--vc-accent);
+  --bs-btn-border-color: var(--vc-accent);
+  --bs-btn-hover-color: var(--vc-accent-text);
+  --bs-btn-hover-bg: var(--vc-accent-hover);
+  --bs-btn-hover-border-color: var(--vc-accent-hover);
+  --bs-btn-active-color: var(--vc-accent-text);
+  --bs-btn-active-bg: var(--vc-accent-hover);
+  --bs-btn-active-border-color: var(--vc-accent-hover);
+  --bs-btn-disabled-color: var(--vc-accent-text);
+  --bs-btn-disabled-bg: var(--vc-accent);
+  --bs-btn-disabled-border-color: var(--vc-accent);
+  font-weight: 600;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vc-accent);
+  --bs-btn-border-color: var(--vc-accent);
+  --bs-btn-hover-color: var(--vc-accent-text);
+  --bs-btn-hover-bg: var(--vc-accent);
+  --bs-btn-hover-border-color: var(--vc-accent);
+  --bs-btn-active-color: var(--vc-accent-text);
+  --bs-btn-active-bg: var(--vc-accent);
+  --bs-btn-active-border-color: var(--vc-accent);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #E4E1F5;
+  --bs-btn-border-color: var(--vc-border);
+  --bs-btn-hover-bg: var(--vc-border);
+  --bs-btn-hover-border-color: var(--vc-border);
+  --bs-btn-active-bg: var(--vc-border);
+  --bs-btn-active-border-color: var(--vc-border);
+}
+
+/* Time buttons on the booking page */
+.btn-check:checked + .btn-outline-primary {
+  color: var(--vc-accent-text);
+  background-color: var(--vc-accent);
+}
+
+.text-bg-primary {
+  color: var(--vc-accent-text) !important;
+}
+
+/* Admin sidebar */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--vc-border);
+  --bs-nav-pills-link-active-color: #FFFFFF;
+}
+
+/* Home page */
+.hero {
+  background: linear-gradient(135deg, var(--vc-nav) 0%, var(--vc-border) 100%);
+  border: 1px solid var(--vc-border);
+  border-radius: 1rem;
+}
+
+.hero-paw {
+  font-size: 7rem;
+  line-height: 1;
+  opacity: 0.25;
+  filter: grayscale(1) brightness(2);
+}
+
+.feature-icon {
+  width: 3rem;
+  height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background-color: var(--vc-border);
+  color: var(--vc-accent-hover);
+  font-size: 1.4rem;
+}
+
+.price-tag {
+  color: var(--vc-accent);
+  font-weight: 600;
 }

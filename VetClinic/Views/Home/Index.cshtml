@@ -1,8 +1,181 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetClinic.Data
+@using VetClinic.Services
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    var clinicName = Model.Clinic?.Name ?? "VetClinic";
+    var hours = Model.Clinic?.WorkingHours.ToDictionary(h => h.DayOfWeek) ?? [];
+    var today = DateTime.Today.DayOfWeek;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@* Hero: a welcome message and the next step for whoever is looking at the page. *@
+<section class="hero p-4 p-md-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold mb-3">@clinicName</h1>
+            <p class="lead mb-4">
+                Book a visit for your pet online, follow its vaccinations and see the vet's notes
+                after every examination, all in one place.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.IsInRole(Roles.Member))
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Book">Book an Appointment</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Pets" asp-action="Index">My Pets</a>
+                }
+                else if (User.IsInRole(Roles.Veterinarian))
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Schedule" asp-action="Index">My Schedule</a>
+                }
+                else if (User.IsInRole(Roles.Admin))
+                {
+                    <a class="btn btn-primary btn-lg" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create an Account</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log In</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <div class="hero-paw">&#128062;</div>
+        </div>
+    </div>
+</section>
+
+@* What the system does. *@
+<section class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon mb-3">&#128197;</div>
+                <h2 class="h5">Online Booking</h2>
+                <p class="text-body-secondary mb-0">See the free times of every vet and book in a few clicks. The clinic approves your request.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon mb-3">&#128137;</div>
+                <h2 class="h5">Vaccination Tracking</h2>
+                <p class="text-body-secondary mb-0">Keep every vaccine in your pet's record and see which doses are due soon or overdue.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="feature-icon mb-3">&#129302;</div>
+                <h2 class="h5">AI Assistant Ready</h2>
+                <p class="text-body-secondary mb-0">Connect an AI assistant with an access token and ask it for free times, vaccine dates or a new appointment.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Services with duration and price. *@
+<section class="mb-5">
+    <h2 class="h4 mb-3">Our Services</h2>
+    @if (Model.Services.Count == 0)
+    {
+        <div class="alert alert-info">No services yet.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @foreach (var service in Model.Services)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 mb-1">@service.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(service.Description))
+                            {
+                                <p class="text-body-secondary small mb-2">@service.Description</p>
+                            }
+                            <div class="d-flex justify-content-between small">
+                                <span>@service.DurationMinutes min</span>
+                                <span class="price-tag">@service.Price.ToString("N2") ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<div class="row g-4">
+    @* Veterinarians and their specialties. *@
+    <section class="col-lg-8">
+        <h2 class="h4 mb-3">Our Veterinarians</h2>
+        @if (Model.Veterinarians.Count == 0)
+        {
+            <div class="alert alert-info">No veterinarians yet.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                @foreach (var vet in Model.Veterinarians)
+                {
+                    <div class="col">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h6 mb-1">@AppointmentService.FullVetName(vet)</h3>
+                                @if (!string.IsNullOrWhiteSpace(vet.Bio))
+                                {
+                                    <p class="text-body-secondary small mb-2">@vet.Bio</p>
+                                }
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var specialty in vet.Specialties.OrderBy(s => s.Name))
+                                    {
+                                        <span class="badge text-bg-primary">@specialty.Name</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    @* Opening hours and contact details. *@
+    <section class="col-lg-4">
+        <h2 class="h4 mb-3">Opening Hours</h2>
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                @foreach (var day in WeekDays.Week)
+                {
+                    var isToday = day == today;
+                    <li class="list-group-item d-flex justify-content-between bg-transparent @(isToday ? "fw-semibold" : "")">
+                        <span>@day@(isToday ? " (today)" : "")</span>
+                        @if (!hours.TryGetValue(day, out var h) || h.IsClosed)
+                        {
+                            <span class="text-body-secondary">Closed</span>
+                        }
+                        else
+                        {
+                            <span>@h.OpenTime.ToString("HH:mm") - @h.CloseTime.ToString("HH:mm")</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Address) || !string.IsNullOrWhiteSpace(Model.Clinic?.Phone))
+            {
+                <div class="card-footer bg-transparent small">
+                    @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Address))
+                    {
+                        <div>&#128205; @Model.Clinic.Address</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Phone))
+                    {
+                        <div>&#128222; @Model.Clinic.Phone</div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
 </div>

@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -83,6 +84,40 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
 
+// Rate limiting: stops scripts from guessing passwords or flooding the API.
+// Each IP address (or each token, for the API) has its own counter.
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+    {
+        var path = context.Request.Path;
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        // Login and register: 10 tries per minute.
+        if (HttpMethods.IsPost(context.Request.Method)
+            && (path.StartsWithSegments("/Identity/Account/Login") || path.StartsWithSegments("/Identity/Account/Register")))
+            return RateLimitPartition.GetFixedWindowLimiter("login:" + ip,
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) });
+
+        // REST API and MCP: 100 requests per minute.
+        if (path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp"))
+        {
+            string key = context.Request.Headers.Authorization.ToString() is { Length: > 0 } auth ? "token:" + auth : "ip:" + ip;
+            return RateLimitPartition.GetFixedWindowLimiter(key,
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromMinutes(1) });
+        }
+
+        return RateLimitPartition.GetNoLimiter("none"); // normal pages: no limit
+    });
+
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        await context.HttpContext.Response.WriteAsync("Too many requests. Please wait a minute and try again.", token);
+    };
+});
+
 // MCP server: lets AI assistants call the tools in Mcp/ClinicTools.cs over HTTP.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer()
@@ -113,6 +148,7 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization("en-US");
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

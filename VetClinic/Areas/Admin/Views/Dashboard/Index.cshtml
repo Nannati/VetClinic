@@ -8,8 +8,8 @@
         ("Veterinarians", Model.VeterinarianCount, "success"),
         ("Members", Model.MemberCount, "info"),
         ("Pets", Model.PetCount, "secondary"),
-        ("Service", Model.ServiceCount, "dark"),
-        ("Specialty", Model.SpecialtyCount, "dark")
+        ("Services", Model.ServiceCount, "light"),
+        ("Specialties", Model.SpecialtyCount, "light")
     };
 }
 
@@ -19,7 +19,7 @@
     @foreach (var card in cards)
     {
         <div class="col">
-            <div class="card h-100 shadow-sm border-start border-4 border-@card.Color">
+            <div class="card h-100 shadow-sm border-0 border-start border-4 border-@card.Color">
                 <div class="card-body">
                     <div class="text-muted small">@card.Label</div>
                     <div class="fs-2 fw-semibold">@card.Value</div>

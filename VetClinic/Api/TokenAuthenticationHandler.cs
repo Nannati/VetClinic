@@ -35,6 +35,10 @@ namespace VetClinic.Api
             if (user is null)
                 return AuthenticateResult.Fail("Invalid token.");
 
+            // A locked account can't use its tokens either.
+            if (await userManager.IsLockedOutAsync(user))
+                return AuthenticateResult.Fail("This account is locked.");
+
             // The same claims as a normal login (user id, name and roles),
             // so [Authorize(Roles = ...)] works the same way.
             var principal = await signInManager.CreateUserPrincipalAsync(user);
