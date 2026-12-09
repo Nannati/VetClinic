@@ -1,26 +1,94 @@
+/* ---------------------------------------------------------------
+   VetClinic theme: light, clean clinic look with purple accents.
+   Bootstrap reads these CSS variables everywhere, so changing them
+   here recolors every page.
+   --------------------------------------------------------------- */
+
+/* Inter font, stored in wwwroot/lib/inter (SIL Open Font License).
+   Two files: basic Latin, and Latin Extended for Turkish letters (ş, ı, ğ). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../lib/inter/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../lib/inter/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --vc-purple-50: #EEEDFE;
+  --vc-purple-100: #CECBF6;
+  --vc-purple-200: #AFA9EC;
+  --vc-purple-400: #7F77DD;
+  --vc-purple-600: #534AB7;
+  --vc-purple-800: #3C3489;
+  --vc-purple-900: #26215C;
+
+  --vc-page: #F7F6FB;
+  --vc-border: #E7E5F0;
+  --vc-text: #1E1B33;
+  --vc-muted: #6B6882;
+
+  --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bs-body-bg: var(--vc-page);
+  --bs-body-color: var(--vc-text);
+  --bs-secondary-color: var(--vc-muted);
+  --bs-secondary-bg: #F1F0F8;
+  --bs-tertiary-bg: #F4F3FA;
+  --bs-border-color: var(--vc-border);
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-emphasis-color: #000000;
+
+  --bs-link-color: var(--vc-purple-600);
+  --bs-link-color-rgb: 83, 74, 183;
+  --bs-link-hover-color: var(--vc-purple-800);
+  --bs-link-hover-color-rgb: 60, 52, 137;
+
+  --bs-primary: var(--vc-purple-600);
+  --bs-primary-rgb: 83, 74, 183;
+  --bs-primary-text-emphasis: var(--vc-purple-800);
+  --bs-primary-bg-subtle: var(--vc-purple-50);
+  --bs-primary-border-subtle: var(--vc-purple-100);
+  --bs-code-color: var(--vc-purple-800);
+}
+
 html {
   font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.25rem rgba(175, 169, 236, 0.35);
-}
-
-html {
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+/* The body is a column, so the footer stays at the bottom on short pages. */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.25rem rgba(83, 74, 183, 0.2);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -30,6 +98,102 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* Navbar */
+.app-navbar {
+  background-color: #FFFFFF;
+  border-color: var(--vc-border) !important;
+}
+
+/* Cards, tables and form fields */
+.card {
+  --bs-card-bg: #FFFFFF;
+  --bs-card-border-color: var(--vc-border);
+  --bs-card-border-radius: 0.75rem;
+  --bs-card-inner-border-radius: calc(0.75rem - 1px);
+  --bs-card-cap-bg: #FAFAFD;
+}
+
+.card.shadow-sm {
+  box-shadow: 0 1px 2px rgba(30, 27, 51, 0.04) !important;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--vc-border);
+  --bs-table-hover-bg: var(--vc-purple-50);
+}
+
+.table > thead th {
+  color: var(--vc-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--vc-border);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--vc-purple-400);
+}
+
+.form-check-input:checked {
+  background-color: var(--vc-purple-600);
+  border-color: var(--vc-purple-600);
+}
+
+/* Buttons */
+.btn {
+  font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--vc-purple-600);
+  --bs-btn-border-color: var(--vc-purple-600);
+  --bs-btn-hover-bg: var(--vc-purple-800);
+  --bs-btn-hover-border-color: var(--vc-purple-800);
+  --bs-btn-active-bg: var(--vc-purple-800);
+  --bs-btn-active-border-color: var(--vc-purple-800);
+  --bs-btn-disabled-bg: var(--vc-purple-600);
+  --bs-btn-disabled-border-color: var(--vc-purple-600);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vc-purple-600);
+  --bs-btn-border-color: var(--vc-purple-600);
+  --bs-btn-hover-bg: var(--vc-purple-600);
+  --bs-btn-hover-border-color: var(--vc-purple-600);
+  --bs-btn-active-bg: var(--vc-purple-800);
+  --bs-btn-active-border-color: var(--vc-purple-800);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--vc-text);
+  --bs-btn-border-color: var(--vc-border);
+  --bs-btn-hover-color: var(--vc-text);
+  --bs-btn-hover-bg: #F1F0F8;
+  --bs-btn-hover-border-color: #D9D6E8;
+  --bs-btn-active-color: var(--vc-text);
+  --bs-btn-active-bg: #E9E7F4;
+  --bs-btn-active-border-color: #D9D6E8;
+}
+
+/* Time buttons on the booking page */
+.btn-check:checked + .btn-outline-primary {
+  color: #FFFFFF;
+  background-color: var(--vc-purple-600);
+}
+
+/* Admin sidebar */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--vc-purple-50);
+  --bs-nav-pills-link-active-color: var(--vc-purple-800);
 }
 
 /* Pet photos */
@@ -44,165 +208,16 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 4rem;
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--vc-purple-50);
 }
 
 .pet-photo-small {
   max-height: 120px;
 }
 
-/* ---------------------------------------------------------------
-   Dark purple theme
-   Bootstrap's dark mode (data-bs-theme="dark" on <html>) with our
-   own colors. Bootstrap reads these CSS variables everywhere, so
-   changing them here recolors every page.
-   --------------------------------------------------------------- */
-[data-bs-theme="dark"] {
-  --vc-page: #17142B;
-  --vc-card: #211C40;
-  --vc-nav: #26215C;
-  --vc-border: #3C3489;
-  --vc-accent: #AFA9EC;
-  --vc-accent-hover: #CECBF6;
-  --vc-accent-text: #26215C;
-
-  --bs-body-bg: var(--vc-page);
-  --bs-body-bg-rgb: 23, 20, 43;
-  --bs-body-color: #E4E1F5;
-  --bs-secondary-color: rgba(228, 225, 245, 0.7);
-  --bs-secondary-bg: var(--vc-card);
-  --bs-tertiary-bg: var(--vc-nav);
-  --bs-border-color: var(--vc-border);
-  --bs-emphasis-color: #FFFFFF;
-  --bs-code-color: #CECBF6;
-
-  --bs-link-color: var(--vc-accent);
-  --bs-link-color-rgb: 175, 169, 236;
-  --bs-link-hover-color: var(--vc-accent-hover);
-  --bs-link-hover-color-rgb: 206, 203, 246;
-
-  --bs-primary: var(--vc-accent);
-  --bs-primary-rgb: 175, 169, 236;
-  --bs-primary-text-emphasis: var(--vc-accent-hover);
-  --bs-primary-bg-subtle: var(--vc-nav);
-  --bs-primary-border-subtle: var(--vc-border);
-}
-
-body {
-  background: radial-gradient(1200px 500px at 50% -200px, #2A2360 0%, var(--vc-page) 70%) no-repeat, var(--vc-page);
-}
-
-/* Navbar */
-.app-navbar {
-  background-color: var(--vc-nav);
-  border-color: var(--vc-border) !important;
-}
-
-.app-navbar .navbar-brand,
-.app-navbar .nav-link {
-  color: #E4E1F5;
-}
-
-.app-navbar .nav-link:hover,
-.app-navbar .nav-link:focus {
-  color: var(--vc-accent);
-}
-
-.brand-mark {
-  filter: grayscale(1) brightness(2);
-}
-
-/* Cards, tables and form fields */
-.card {
-  --bs-card-bg: var(--vc-card);
-  --bs-card-border-color: var(--vc-border);
-  --bs-card-cap-bg: rgba(60, 52, 137, 0.35);
-}
-
-.table {
-  --bs-table-bg: transparent;
-  --bs-table-border-color: var(--vc-border);
-  --bs-table-hover-bg: rgba(175, 169, 236, 0.06);
-}
-
-.table > thead th {
-  color: var(--vc-accent);
-  font-weight: 600;
-}
-
-.form-control,
-.form-select {
-  background-color: #1D1838;
-  border-color: var(--vc-border);
-}
-
-.form-control:focus,
-.form-select:focus {
-  background-color: #1D1838;
-  border-color: var(--vc-accent);
-}
-
-.form-check-input:checked {
-  background-color: var(--vc-accent);
-  border-color: var(--vc-accent);
-}
-
-/* Buttons: light purple with dark text */
-.btn-primary {
-  --bs-btn-color: var(--vc-accent-text);
-  --bs-btn-bg: var(--vc-accent);
-  --bs-btn-border-color: var(--vc-accent);
-  --bs-btn-hover-color: var(--vc-accent-text);
-  --bs-btn-hover-bg: var(--vc-accent-hover);
-  --bs-btn-hover-border-color: var(--vc-accent-hover);
-  --bs-btn-active-color: var(--vc-accent-text);
-  --bs-btn-active-bg: var(--vc-accent-hover);
-  --bs-btn-active-border-color: var(--vc-accent-hover);
-  --bs-btn-disabled-color: var(--vc-accent-text);
-  --bs-btn-disabled-bg: var(--vc-accent);
-  --bs-btn-disabled-border-color: var(--vc-accent);
-  font-weight: 600;
-}
-
-.btn-outline-primary {
-  --bs-btn-color: var(--vc-accent);
-  --bs-btn-border-color: var(--vc-accent);
-  --bs-btn-hover-color: var(--vc-accent-text);
-  --bs-btn-hover-bg: var(--vc-accent);
-  --bs-btn-hover-border-color: var(--vc-accent);
-  --bs-btn-active-color: var(--vc-accent-text);
-  --bs-btn-active-bg: var(--vc-accent);
-  --bs-btn-active-border-color: var(--vc-accent);
-}
-
-.btn-outline-secondary {
-  --bs-btn-color: #E4E1F5;
-  --bs-btn-border-color: var(--vc-border);
-  --bs-btn-hover-bg: var(--vc-border);
-  --bs-btn-hover-border-color: var(--vc-border);
-  --bs-btn-active-bg: var(--vc-border);
-  --bs-btn-active-border-color: var(--vc-border);
-}
-
-/* Time buttons on the booking page */
-.btn-check:checked + .btn-outline-primary {
-  color: var(--vc-accent-text);
-  background-color: var(--vc-accent);
-}
-
-.text-bg-primary {
-  color: var(--vc-accent-text) !important;
-}
-
-/* Admin sidebar */
-.nav-pills {
-  --bs-nav-pills-link-active-bg: var(--vc-border);
-  --bs-nav-pills-link-active-color: #FFFFFF;
-}
-
 /* Home page */
 .hero {
-  background: linear-gradient(135deg, var(--vc-nav) 0%, var(--vc-border) 100%);
+  background-color: #FFFFFF;
   border: 1px solid var(--vc-border);
   border-radius: 1rem;
 }
@@ -210,8 +225,7 @@ body {
 .hero-paw {
   font-size: 7rem;
   line-height: 1;
-  opacity: 0.25;
-  filter: grayscale(1) brightness(2);
+  opacity: 0.35;
 }
 
 .feature-icon {
@@ -221,12 +235,12 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
-  background-color: var(--vc-border);
-  color: var(--vc-accent-hover);
+  background-color: var(--vc-purple-50);
+  color: var(--vc-purple-800);
   font-size: 1.4rem;
 }
 
 .price-tag {
-  color: var(--vc-accent);
+  color: var(--vc-purple-600);
   font-weight: 600;
 }
