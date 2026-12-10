@@ -499,3 +499,30 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-radius: 1rem;
   background-color: var(--vc-purple-600);
 }
+
+/* Admin menu: tabs with a purple line under the current page */
+.admin-tabs {
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--vc-border);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.admin-tabs .nav-link {
+  color: var(--vc-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.6rem 0.85rem;
+}
+
+.admin-tabs .nav-link:hover {
+  color: var(--vc-text);
+}
+
+.admin-tabs .nav-link.active {
+  color: var(--vc-purple-600);
+  border-bottom-color: var(--vc-purple-600);
+}
