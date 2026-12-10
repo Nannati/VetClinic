@@ -485,3 +485,17 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   background-color: var(--vc-purple-600);
   border-color: var(--vc-purple-600);
 }
+
+/* Bar chart on the admin overview */
+.bar-track {
+  height: 0.6rem;
+  border-radius: 1rem;
+  background-color: #F1F0F8;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 1rem;
+  background-color: var(--vc-purple-600);
+}

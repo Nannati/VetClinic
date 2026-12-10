@@ -40,9 +40,13 @@ namespace VetClinic.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(int id, string? returnUrl)
         {
             SetMessage(await appointments.ApproveAsync(null, id), "Appointment approved.");
+
+            // The overview page sends its own address, so the admin stays there.
+            if (Url.IsLocalUrl(returnUrl))
+                return LocalRedirect(returnUrl);
             return RedirectToAction(nameof(Details), new { id });
         }
 

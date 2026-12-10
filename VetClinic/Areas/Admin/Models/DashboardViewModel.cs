@@ -1,3 +1,6 @@
+using VetClinic.Api;
+using VetClinic.Models;
+
 namespace VetClinic.Areas.Admin.Models
 {
     // Numbers shown on the admin dashboard cards.
@@ -10,5 +13,12 @@ namespace VetClinic.Areas.Admin.Models
         public int PetCount { get; set; }
         public int PendingAppointmentCount { get; set; }
         public int TodayAppointmentCount { get; set; }
+
+        // Appointments per service this month (the same report as GET /api/reports/services).
+        public ServiceReportDto? MonthReport { get; set; }
+
+        // The next requests waiting for approval, and today's appointments of all vets.
+        public List<Appointment> Pending { get; set; } = [];
+        public List<Appointment> Today { get; set; } = [];
     }
 }
