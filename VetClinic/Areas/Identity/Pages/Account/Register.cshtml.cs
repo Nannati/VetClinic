@@ -57,7 +57,8 @@ namespace VetClinic.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
             // Only allow redirects inside this site (prevents open-redirect attacks).
-            returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Content("~/");
+            // Without a return address, users go to their own start page (see DashboardController).
+            returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Action("Index", "Dashboard", new { area = "" })!;
             ReturnUrl = returnUrl;
 
             if (!ModelState.IsValid)

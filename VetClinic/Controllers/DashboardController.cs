@@ -8,8 +8,9 @@ using VetClinic.Services;
 
 namespace VetClinic.Controllers
 {
-    // "My Dashboard": the member's start page after logging in.
-    [Authorize(Roles = Roles.Member)]
+    // Start page after logging in. Each role has its own:
+    // members see "My Dashboard", vets their schedule and the admin the admin panel.
+    [Authorize]
     public class DashboardController(
         UserManager<ApplicationUser> userManager,
         IPetService pets,
@@ -23,6 +24,13 @@ namespace VetClinic.Controllers
 
         public async Task<IActionResult> Index()
         {
+            if (User.IsInRole(Roles.Admin))
+                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+            if (User.IsInRole(Roles.Veterinarian))
+                return RedirectToAction("Index", "Schedule");
+            if (!User.IsInRole(Roles.Member))
+                return Forbid();
+
             var user = await userManager.GetUserAsync(User);
             var all = await appointments.GetOwnerAppointmentsAsync(UserId);
             var now = DateTime.Now;
