@@ -1,0 +1,21 @@
+@inject IWebHostEnvironment Env
+@{
+    // Left half of the login and register pages. Uses the home page photo when there is one.
+    var hasPhoto = System.IO.File.Exists(System.IO.Path.Combine(Env.WebRootPath, "images", "hero.jpg"));
+}
+<div class="auth-side h-100 p-4 p-md-5 d-flex flex-column @(hasPhoto ? "auth-side-photo" : "")"
+     style="@(hasPhoto ? $"background-image: url('{Url.Content("~/images/hero.jpg")}')" : "")">
+    <div class="d-flex align-items-center gap-2 mb-5">
+        <partial name="_Logo" />
+        <span class="fw-bold fs-5">VetClinic</span>
+    </div>
+
+    <div class="mt-auto">
+        <h2 class="h3 fw-bold mb-3">Your pet's health, in one place</h2>
+        <ul class="list-unstyled mb-0">
+            <li class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> Book visits with the vets' real free times</li>
+            <li class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> Get reminded when a vaccine is due</li>
+            <li class="d-flex gap-2"><i class="bi bi-check-circle-fill"></i> Read the vet's notes after every visit</li>
+        </ul>
+    </div>
+</div>

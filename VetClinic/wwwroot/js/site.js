@@ -14,6 +14,15 @@ $(function () {
         }
     });
 
+    // Eye buttons next to password fields show or hide the password.
+    $("[data-toggle-password]").on("click", function () {
+        var input = $($(this).data("toggle-password"));
+        var show = input.attr("type") === "password";
+        input.attr("type", show ? "text" : "password");
+        $(this).find("i").toggleClass("bi-eye", !show).toggleClass("bi-eye-slash", show);
+        $(this).attr("aria-label", show ? "Hide password" : "Show password");
+    });
+
     // Buttons with data-copy="#input-id" copy that input's text to the clipboard.
     $("[data-copy]").on("click", function () {
         var button = $(this);
