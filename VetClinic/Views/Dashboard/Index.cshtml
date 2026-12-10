@@ -1,0 +1,137 @@
+@using VetClinic.Services
+@model MemberDashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<partial name="_Alerts" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">@greeting, @Model.FirstName</h1>
+        <p class="text-body-secondary mb-0">Here's what's coming up for your pets.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Appointments" asp-action="Book"><i class="bi bi-calendar-plus me-1"></i> Book an Appointment</a>
+</div>
+
+@* Vaccine reminders: overdue ones in red, the ones due soon in yellow. *@
+@foreach (var v in Model.DueVaccinations)
+{
+    var overdue = v.NextDoseDate < today;
+    <div class="alert @(overdue ? "alert-danger" : "alert-warning") d-flex align-items-center gap-3 py-2">
+        <i class="bi bi-shield-plus fs-5"></i>
+        <div class="flex-grow-1">
+            <strong>@v.Pet!.Name</strong>'s @v.VaccineName
+            @(overdue ? "was due on" : "is due on") @v.NextDoseDate!.Value.ToString("d MMM yyyy").
+        </div>
+        <a class="alert-link text-nowrap" asp-controller="Appointments" asp-action="Book" asp-route-PetId="@v.PetId">Book now</a>
+    </div>
+}
+
+<div class="row g-4">
+    @* Upcoming appointments as cards with a date block. *@
+    <section class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Upcoming appointments</h2>
+            <a class="small" asp-controller="Appointments" asp-action="Index">See all <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        @if (Model.Upcoming.Count == 0)
+        {
+            <div class="card empty-card">
+                <div class="card-body text-center py-5">
+                    <div class="feature-icon mb-3"><i class="bi bi-calendar3"></i></div>
+                    <h3 class="h6">No upcoming appointments</h3>
+                    <p class="text-body-secondary small mb-3">Pick a service and a free time that suits you.</p>
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="Appointments" asp-action="Book">Book an Appointment</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var a in Model.Upcoming)
+                {
+                    <a class="card appointment-card text-reset text-decoration-none" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">
+                        <div class="card-body d-flex align-items-center gap-3 py-3">
+                            <div class="date-block @(a.Status == AppointmentStatus.Approved ? "date-block-strong" : "")">
+                                <div class="date-block-day">@a.StartTime.Day</div>
+                                <div class="date-block-month">@a.StartTime.ToString("MMM").ToUpperInvariant()</div>
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-semibold">@a.ClinicService!.Name</div>
+                                <div class="small text-body-secondary">
+                                    <i class="bi bi-clock me-1"></i>@a.StartTime.ToString("dddd, HH:mm")
+                                    · @a.Pet!.Name · @AppointmentService.FullVetName(a.Veterinarian!)
+                                </div>
+                            </div>
+                            <partial name="_StatusBadge" model="a.Status" />
+                        </div>
+                    </a>
+                }
+            </div>
+            @if (Model.PendingCount > 0)
+            {
+                <p class="small text-body-secondary mt-2 mb-0">
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    @Model.PendingCount appointment@(Model.PendingCount == 1 ? " is" : "s are") waiting for the clinic's approval.
+                </p>
+            }
+        }
+
+        @* The vet's notes from the last finished visit. *@
+        @if (Model.LastVisit?.ExaminationNote is { } note)
+        {
+            <h2 class="h5 mt-4 mb-2">Last visit</h2>
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+                        <div class="fw-semibold">@Model.LastVisit.Pet!.Name · @Model.LastVisit.ClinicService!.Name</div>
+                        <div class="small text-body-secondary">@Model.LastVisit.StartTime.ToString("d MMM yyyy")</div>
+                    </div>
+                    <div class="small"><span class="text-body-secondary">Diagnosis:</span> @note.Diagnosis</div>
+                    @if (!string.IsNullOrWhiteSpace(note.Treatment))
+                    {
+                        <div class="small"><span class="text-body-secondary">Treatment:</span> @note.Treatment</div>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+
+    @* The member's pets. *@
+    <section class="col-lg-5">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">My pets</h2>
+            <a class="small" asp-controller="Pets" asp-action="Index">Manage <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="d-flex flex-column gap-2">
+            @foreach (var pet in Model.Pets)
+            {
+                <a class="card appointment-card text-reset text-decoration-none" asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id">
+                    <div class="card-body d-flex align-items-center gap-3 py-3">
+                        @if (pet.PhotoPath is not null)
+                        {
+                            <img class="pet-avatar" src="@Url.Action("Photo", "Pets", new { id = pet.Id })" alt="Photo of @pet.Name" />
+                        }
+                        else
+                        {
+                            <span class="pet-avatar pet-avatar-empty"><i class="bi bi-heart"></i></span>
+                        }
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold">@pet.Name</div>
+                            <div class="small text-body-secondary">@pet.Species@(pet.Breed is null ? "" : $" · {pet.Breed}") · @pet.AgeText · @pet.WeightKg.ToString("0.##") kg</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-body-secondary"></i>
+                    </div>
+                </a>
+            }
+            <a class="add-tile text-decoration-none" asp-controller="Pets" asp-action="Create">
+                <i class="bi bi-plus-lg me-1"></i> Add a pet
+            </a>
+        </div>
+    </section>
+</div>

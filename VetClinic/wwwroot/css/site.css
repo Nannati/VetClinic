@@ -358,3 +358,81 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-color: var(--vc-border);
   color: var(--vc-muted);
 }
+
+/* Member dashboard */
+.min-w-0 {
+  min-width: 0;
+}
+
+.appointment-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.appointment-card:hover {
+  border-color: var(--vc-purple-200);
+  box-shadow: 0 4px 14px rgba(38, 33, 92, 0.06);
+}
+
+/* "14 DEC" block on appointment cards. Approved ones are filled purple. */
+.date-block {
+  width: 3.4rem;
+  flex-shrink: 0;
+  text-align: center;
+  border-radius: 0.6rem;
+  padding: 0.4rem 0;
+  background-color: var(--vc-purple-50);
+  color: var(--vc-purple-800);
+}
+
+.date-block-strong {
+  background-color: var(--vc-purple-600);
+  color: #FFFFFF;
+}
+
+.date-block-day {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.date-block-month {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.pet-avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pet-avatar-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vc-purple-100);
+  color: var(--vc-purple-800);
+  font-size: 1.2rem;
+}
+
+.add-tile {
+  display: block;
+  text-align: center;
+  padding: 0.9rem;
+  border: 1px dashed #CFCBE3;
+  border-radius: 0.75rem;
+  color: var(--vc-muted);
+}
+
+.add-tile:hover {
+  border-color: var(--vc-purple-400);
+  color: var(--vc-purple-600);
+  background-color: var(--vc-purple-50);
+}
+
+.empty-card {
+  border-style: dashed;
+}

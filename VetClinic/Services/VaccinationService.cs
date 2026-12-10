@@ -58,6 +58,16 @@ namespace VetClinic.Services
             return ServiceResult.Success();
         }
 
+        public Task<List<Vaccination>> GetDueAsync(string ownerId, int withinDays)
+        {
+            var limit = DateOnly.FromDateTime(DateTime.Today).AddDays(withinDays);
+            return db.Vaccinations
+                .Include(v => v.Pet)
+                .Where(v => v.Pet!.OwnerId == ownerId && v.NextDoseDate != null && v.NextDoseDate <= limit)
+                .OrderBy(v => v.NextDoseDate)
+                .ToListAsync();
+        }
+
         // Date rules. They are here (not only in the form) so the API and MCP tools follow them too.
         private static string? CheckDates(Pet pet, Vaccination vaccination)
         {

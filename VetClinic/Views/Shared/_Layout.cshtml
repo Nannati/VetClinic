@@ -41,6 +41,9 @@
                         @if (User.IsInRole(VetClinic.Data.Roles.Member))
                         {
                             <li class="nav-item">
+                                <a class="nav-link @Active("", "Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Dashboard</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @Active("", "Pets", "Vaccinations")" asp-area="" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i> My Pets</a>
                             </li>
                             <li class="nav-item">

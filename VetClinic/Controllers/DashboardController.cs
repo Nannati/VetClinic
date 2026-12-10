@@ -1,0 +1,52 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using VetClinic.Data;
+using VetClinic.Models;
+using VetClinic.Services;
+
+namespace VetClinic.Controllers
+{
+    // "My Dashboard": the member's start page after logging in.
+    [Authorize(Roles = Roles.Member)]
+    public class DashboardController(
+        UserManager<ApplicationUser> userManager,
+        IPetService pets,
+        IAppointmentService appointments,
+        IVaccinationService vaccinations) : Controller
+    {
+        // Vaccines due within this many days are shown as a reminder.
+        private const int VaccineReminderDays = 30;
+
+        private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        public async Task<IActionResult> Index()
+        {
+            var user = await userManager.GetUserAsync(User);
+            var all = await appointments.GetOwnerAppointmentsAsync(UserId);
+            var now = DateTime.Now;
+
+            var model = new MemberDashboardViewModel
+            {
+                FirstName = user?.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "",
+                Pets = await pets.GetPetsAsync(UserId),
+                DueVaccinations = await vaccinations.GetDueAsync(UserId, VaccineReminderDays),
+
+                // LINQ on the member's appointments: the next three active ones, and the last finished visit.
+                Upcoming = all
+                    .Where(a => a.StartTime >= now && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+                    .OrderBy(a => a.StartTime)
+                    .Take(3)
+                    .ToList(),
+                PendingCount = all.Count(a => a.Status == AppointmentStatus.Pending && a.StartTime >= now),
+                LastVisit = all
+                    .Where(a => a.Status == AppointmentStatus.Completed)
+                    .OrderByDescending(a => a.StartTime)
+                    .FirstOrDefault()
+            };
+
+            return View(model);
+        }
+    }
+}
