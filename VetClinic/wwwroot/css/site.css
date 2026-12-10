@@ -436,3 +436,52 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .empty-card {
   border-style: dashed;
 }
+
+/* Small count cards (vet and admin start pages) */
+.stat-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--vc-border);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  height: 100%;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--vc-muted);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Vet timeline: a purple line on the left with the day's appointments */
+.timeline {
+  border-left: 2px solid var(--vc-purple-100);
+  margin-left: 0.4rem;
+  padding-left: 1.1rem;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 0.9rem;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.1rem - 6px);
+  top: 0.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 2px solid var(--vc-purple-200);
+}
+
+.timeline-now::before {
+  background-color: var(--vc-purple-600);
+  border-color: var(--vc-purple-600);
+}

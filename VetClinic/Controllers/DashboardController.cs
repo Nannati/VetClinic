@@ -9,7 +9,7 @@ using VetClinic.Services;
 namespace VetClinic.Controllers
 {
     // Start page after logging in. Each role has its own:
-    // members see "My Dashboard", vets their schedule and the admin the admin panel.
+    // members see "My Dashboard", vets "Today" and the admin the admin panel.
     [Authorize]
     public class DashboardController(
         UserManager<ApplicationUser> userManager,
@@ -27,7 +27,7 @@ namespace VetClinic.Controllers
             if (User.IsInRole(Roles.Admin))
                 return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
             if (User.IsInRole(Roles.Veterinarian))
-                return RedirectToAction("Index", "Schedule");
+                return RedirectToAction("Today", "Schedule");
             if (!User.IsInRole(Roles.Member))
                 return Forbid();
 

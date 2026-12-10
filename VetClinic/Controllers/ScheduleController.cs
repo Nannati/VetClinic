@@ -17,6 +17,32 @@ namespace VetClinic.Controllers
         private Task<int?> MyVetIdAsync() =>
             vets.GetIdByUserIdAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        // "Today": the vet's start page.
+        public async Task<IActionResult> Today()
+        {
+            var vetId = await MyVetIdAsync();
+            if (vetId is null)
+                return Forbid();
+
+            var all = await appointments.GetStaffAppointmentsAsync(vetId, null, null);
+            var now = DateTime.Now;
+            var today = DateTime.Today;
+            var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7)); // Monday
+            var user = await vets.GetAsync(vetId.Value);
+
+            // LINQ on the vet's appointments. Rejected and cancelled ones are left out.
+            var active = all.Where(a => a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved or AppointmentStatus.Completed).ToList();
+
+            return View(new VetTodayViewModel
+            {
+                FirstName = user?.User?.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "",
+                Today = active.Where(a => a.StartTime.Date == today).OrderBy(a => a.StartTime).ToList(),
+                WaitingForApproval = active.Where(a => a.Status == AppointmentStatus.Pending && a.StartTime > now)
+                                           .OrderBy(a => a.StartTime).Take(5).ToList(),
+                ThisWeekCount = active.Count(a => a.StartTime >= weekStart && a.StartTime < weekStart.AddDays(7))
+            });
+        }
+
         public async Task<IActionResult> Index(AppointmentStatus? status, DateOnly? date)
         {
             var vetId = await MyVetIdAsync();
@@ -39,12 +65,16 @@ namespace VetClinic.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(int id, string? returnUrl)
         {
             if (await FindAsync(id) is null)
                 return NotFound();
 
             SetMessage(await appointments.ApproveAsync(await MyVetIdAsync(), id), "Appointment approved.");
+
+            // The Today page sends its own address, so the vet stays there.
+            if (Url.IsLocalUrl(returnUrl))
+                return LocalRedirect(returnUrl);
             return RedirectToAction(nameof(Details), new { id });
         }
 

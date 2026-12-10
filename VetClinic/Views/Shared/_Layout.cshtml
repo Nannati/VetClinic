@@ -54,7 +54,10 @@
                         @if (User.IsInRole(VetClinic.Data.Roles.Veterinarian))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @Active("", "Schedule")" asp-area="" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check"></i> My Schedule</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Today" ? "active" : "")" asp-area="" asp-controller="Schedule" asp-action="Today"><i class="bi bi-sun"></i> Today</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() != "Today" ? Active("", "Schedule") : "")" asp-area="" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check"></i> My Schedule</a>
                             </li>
                         }
                         @if (User.IsInRole(VetClinic.Data.Roles.Admin))
