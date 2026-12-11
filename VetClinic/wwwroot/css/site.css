@@ -539,3 +539,129 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .past-list .date-block {
   opacity: 0.7;
 }
+
+/* Booking steps: numbered dots joined by a line */
+.stepper {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stepper-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--vc-muted);
+  font-size: 0.9rem;
+}
+
+.stepper-item:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  margin: 0 0.5rem;
+  background-color: var(--vc-border);
+}
+
+.stepper-dot {
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background-color: #FFFFFF;
+  border: 2px solid var(--vc-border);
+}
+
+.stepper-item.current {
+  color: var(--vc-purple-600);
+  font-weight: 600;
+}
+
+.stepper-item.current .stepper-dot {
+  border-color: var(--vc-purple-600);
+  color: var(--vc-purple-600);
+}
+
+.stepper-item.done .stepper-dot {
+  background-color: var(--vc-purple-600);
+  border-color: var(--vc-purple-600);
+  color: #FFFFFF;
+}
+
+.stepper-item.done:not(:last-child)::after {
+  background-color: var(--vc-purple-200);
+}
+
+@media (max-width: 575.98px) {
+  .stepper-label {
+    display: none;
+  }
+}
+
+/* Choice cards: radio buttons (btn-check) that look like cards */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.6rem;
+}
+
+.choice-card {
+  display: block;
+  cursor: pointer;
+  padding: 0.75rem 0.9rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--vc-border);
+  border-radius: 0.75rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.choice-card:hover {
+  border-color: var(--vc-purple-200);
+}
+
+.btn-check:checked + .choice-card {
+  border-color: var(--vc-purple-600);
+  background-color: var(--vc-purple-50);
+  box-shadow: 0 0 0 1px var(--vc-purple-600);
+}
+
+.btn-check:focus-visible + .choice-card {
+  outline: 2px solid var(--vc-purple-400);
+  outline-offset: 2px;
+}
+
+.time-btn {
+  min-width: 4.5rem;
+}
+
+/* Booking summary stays in view while scrolling (large screens) */
+@media (min-width: 992px) {
+  .booking-summary {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.summary-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  font-size: 0.9rem;
+}
+
+.summary-list dt {
+  font-weight: 400;
+  color: var(--vc-muted);
+}
+
+.summary-list dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}

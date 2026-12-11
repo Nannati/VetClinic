@@ -35,6 +35,14 @@ namespace VetClinic.Controllers
         {
             var model = new BookingViewModel { PetId = petId, ServiceId = serviceId, Date = date };
             await FillPageAsync(model);
+
+            // A member with only one pet skips the "which pet" step.
+            if (model.PetId is null && model.Pets.Count == 1)
+            {
+                model.PetId = int.Parse(model.Pets[0].Value);
+                await FillPageAsync(model);
+            }
+
             return View(model);
         }
 
