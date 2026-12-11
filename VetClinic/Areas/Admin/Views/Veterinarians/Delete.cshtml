@@ -3,17 +3,23 @@
     ViewData["Title"] = "Delete Veterinarian";
 }
 
-<h1 class="h3 mb-3">Delete Veterinarian</h1>
+<div class="form-page">
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left me-1"></i>Back</a>
+<h1 class="h3 mb-1">Delete Veterinarian</h1>
+<p class="text-body-secondary mb-4">This can't be undone.</p>
 
-<div class="card shadow-sm border-danger">
+<div class="card form-card border-danger-subtle">
     <div class="card-body">
         <p>
             <strong>@Model.Title @Model.User!.FullName</strong> (@Model.User.Email) will be deleted.
             Their login account and working hours will be deleted too.
         </p>
         <form asp-action="Delete" method="post">
-            <button type="submit" class="btn btn-danger">Yes, Delete</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <div class="form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete</button>
+            </div>
         </form>
     </div>
+</div>
 </div>

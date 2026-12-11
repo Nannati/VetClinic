@@ -3,16 +3,23 @@
     ViewData["Title"] = "New Service";
 }
 
-<h1 class="h3 mb-3">New Service</h1>
+<div class="form-page">
+<a asp-action="Index" class="back-link"><i class="bi bi-arrow-left me-1"></i>Back</a>
+<h1 class="h3 mb-1">New Service</h1>
+<p class="text-body-secondary mb-4">Members can book it. Each service has a duration and a price.</p>
 
-<div class="card shadow-sm">
+<div class="card form-card">
     <div class="card-body">
         <form asp-action="Create" method="post">
             <partial name="_ServiceForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <div class="form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+            </div>
         </form>
     </div>
+</div>
+
 </div>
 
 @section Scripts {

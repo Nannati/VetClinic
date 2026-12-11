@@ -12,5 +12,13 @@ $(function () {
     $("#Photo").rules("add", { petphoto: true });
 
     // Check right after a file is chosen, without waiting for Save.
-    $("#Photo").on("change", function () { $(this).valid(); });
+    // It also shows a small preview of the chosen photo.
+    $("#Photo").on("change", function () {
+        const preview = $("#photo-preview");
+        if ($(this).valid() && this.files[0]) {
+            preview.attr("src", URL.createObjectURL(this.files[0])).removeClass("d-none");
+        } else {
+            preview.addClass("d-none").removeAttr("src");
+        }
+    });
 });

@@ -41,7 +41,10 @@
     </div>
     <div class="col-sm-4 mb-3">
         <label asp-for="WeightKg" class="form-label"></label>
-        <input asp-for="WeightKg" asp-format="{0:0.##}" class="form-control" placeholder="Example: 4.2" />
+        <div class="input-group">
+            <input asp-for="WeightKg" asp-format="{0:0.##}" class="form-control" placeholder="Example: 4.2" />
+            <span class="input-group-text">kg</span>
+        </div>
         <span asp-validation-for="WeightKg" class="text-danger"></span>
     </div>
 </div>
@@ -52,4 +55,6 @@
            data-max-mb="@VetClinic.Services.PhotoStorage.MaxSizeMb" />
     <div class="form-text">JPG or PNG, at most @VetClinic.Services.PhotoStorage.MaxSizeMb MB.</div>
     <span asp-validation-for="Photo" class="text-danger"></span>
+    @* Filled by pet-photo.js as soon as a photo is chosen. *@
+    <img id="photo-preview" class="pet-photo-small mt-2 d-none" alt="Preview of the chosen photo" />
 </div>

@@ -665,3 +665,38 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   text-align: right;
   font-weight: 500;
 }
+
+/* Form pages (add and edit pets, vaccinations, services, specialties, vets) */
+.form-page {
+  max-width: 48rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--vc-muted);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--vc-purple-600);
+}
+
+.form-card .card-body {
+  padding: 1.5rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--vc-border);
+}
+
+.feature-icon-danger {
+  background-color: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
