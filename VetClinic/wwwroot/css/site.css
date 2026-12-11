@@ -526,3 +526,16 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   color: var(--vc-purple-600);
   border-bottom-color: var(--vc-purple-600);
 }
+
+/* Tabs can also be <button>s (My Appointments) */
+.admin-tabs button.nav-link {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+/* Past appointments are a little paler, so upcoming ones stand out */
+.past-list .date-block {
+  opacity: 0.7;
+}

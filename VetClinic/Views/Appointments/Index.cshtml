@@ -2,26 +2,70 @@
 @{
     ViewData["Title"] = "My Appointments";
     var now = DateTime.Now;
+
+    // Upcoming: soonest first. Past: newest first.
     var upcoming = Model.Where(a => a.StartTime > now).OrderBy(a => a.StartTime).ToList();
-    var past = Model.Where(a => a.StartTime <= now).ToList();
+    var past = Model.Where(a => a.StartTime <= now).OrderByDescending(a => a.StartTime).ToList();
 }
 
 <partial name="_Alerts" />
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">My Appointments</h1>
-    <a class="btn btn-primary" asp-action="Book">+ Book Appointment</a>
+    <a class="btn btn-primary" asp-action="Book"><i class="bi bi-plus-lg me-1"></i> Book Appointment</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">You have no appointments yet.</div>
+    <div class="card empty-card">
+        <div class="card-body text-center py-5">
+            <div class="feature-icon mb-3"><i class="bi bi-calendar-plus"></i></div>
+            <h2 class="h6">You have no appointments yet</h2>
+            <p class="text-body-secondary small">Pick a service, a vet and a free time. It only takes a minute.</p>
+            <a class="btn btn-primary" asp-action="Book">Book your first appointment</a>
+        </div>
+    </div>
 }
 else
 {
-    <h2 class="h5">Upcoming</h2>
-    <partial name="_AppointmentTable" model="upcoming" />
+    @* Two tabs (Bootstrap): upcoming and past appointments. *@
+    <ul class="nav admin-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+                Upcoming <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis ms-1">@upcoming.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+                Past <span class="badge rounded-pill bg-body-secondary text-body-secondary ms-1">@past.Count</span>
+            </button>
+        </li>
+    </ul>
 
-    <h2 class="h5 mt-4">Past</h2>
-    <partial name="_AppointmentTable" model="past" />
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+            @if (upcoming.Count == 0)
+            {
+                <p class="text-body-secondary">No upcoming appointments. <a asp-action="Book">Book one</a>.</p>
+            }
+            <div class="d-flex flex-column gap-2">
+                @foreach (var a in upcoming)
+                {
+                    <partial name="_AppointmentCard" model="a" />
+                }
+            </div>
+        </div>
+        <div class="tab-pane fade" id="past" role="tabpanel">
+            @if (past.Count == 0)
+            {
+                <p class="text-body-secondary">No past appointments yet.</p>
+            }
+            <div class="d-flex flex-column gap-2 past-list">
+                @foreach (var a in past)
+                {
+                    <partial name="_AppointmentCard" model="a" />
+                }
+            </div>
+        </div>
+    </div>
 }

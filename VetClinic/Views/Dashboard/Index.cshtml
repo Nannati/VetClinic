@@ -55,22 +55,7 @@
             <div class="d-flex flex-column gap-2">
                 @foreach (var a in Model.Upcoming)
                 {
-                    <a class="card appointment-card text-reset text-decoration-none" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">
-                        <div class="card-body d-flex align-items-center gap-3 py-3">
-                            <div class="date-block @(a.Status == AppointmentStatus.Approved ? "date-block-strong" : "")">
-                                <div class="date-block-day">@a.StartTime.Day</div>
-                                <div class="date-block-month">@a.StartTime.ToString("MMM").ToUpperInvariant()</div>
-                            </div>
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="fw-semibold">@a.ClinicService!.Name</div>
-                                <div class="small text-body-secondary">
-                                    <i class="bi bi-clock me-1"></i>@a.StartTime.ToString("dddd, HH:mm")
-                                    · @a.Pet!.Name · @AppointmentService.FullVetName(a.Veterinarian!)
-                                </div>
-                            </div>
-                            <partial name="_StatusBadge" model="a.Status" />
-                        </div>
-                    </a>
+                    <partial name="_AppointmentCard" model="a" />
                 }
             </div>
             @if (Model.PendingCount > 0)

@@ -1,0 +1,21 @@
+@using VetClinic.Services
+@model Appointment
+@* One appointment as a card: date block, service, time, pet and vet, and the status.
+   Used on "My Dashboard" and "My Appointments". The whole card opens the details page. *@
+
+<a class="card appointment-card text-reset text-decoration-none" asp-area="" asp-controller="Appointments" asp-action="Details" asp-route-id="@Model.Id">
+    <div class="card-body d-flex align-items-center gap-3 py-3">
+        <div class="date-block @(Model.Status == AppointmentStatus.Approved ? "date-block-strong" : "")">
+            <div class="date-block-day">@Model.StartTime.Day</div>
+            <div class="date-block-month">@Model.StartTime.ToString("MMM").ToUpperInvariant()</div>
+        </div>
+        <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold">@Model.ClinicService!.Name</div>
+            <div class="small text-body-secondary">
+                <i class="bi bi-clock me-1"></i>@Model.StartTime.ToString(Model.StartTime.Year == DateTime.Today.Year ? "dddd, HH:mm" : "d MMM yyyy, HH:mm")
+                · @Model.Pet!.Name · @AppointmentService.FullVetName(Model.Veterinarian!)
+            </div>
+        </div>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+</a>
