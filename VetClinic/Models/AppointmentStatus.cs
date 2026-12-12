@@ -17,6 +17,11 @@ namespace VetClinic.Models
         Completed = 3,
 
         [Display(Name = "Cancelled")]
-        Cancelled = 4
+        Cancelled = 4,
+
+        // Set automatically: the request was still pending when its time came,
+        // so nobody approved or rejected it (AppointmentExpiryService).
+        [Display(Name = "Expired")]
+        Expired = 5
     }
 }

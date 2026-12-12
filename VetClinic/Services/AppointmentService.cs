@@ -323,8 +323,8 @@ namespace VetClinic.Services
                 return ServiceResult.NotFound("Appointment not found.");
 
             // Approved and completed appointments are the clinic's records, so they stay.
-            if (appointment.Status is not (AppointmentStatus.Rejected or AppointmentStatus.Cancelled))
-                return ServiceResult.Fail("Only rejected or cancelled appointments can be deleted.");
+            if (!CanDelete(appointment))
+                return ServiceResult.Fail("Only rejected, cancelled or expired appointments can be deleted.");
 
             db.Appointments.Remove(appointment);
             await db.SaveChangesAsync();
@@ -341,7 +341,18 @@ namespace VetClinic.Services
             a.Status == AppointmentStatus.Approved && a.StartTime <= DateTime.Now;
 
         public static bool CanDelete(Appointment a) =>
-            a.Status is AppointmentStatus.Rejected or AppointmentStatus.Cancelled;
+            a.Status is AppointmentStatus.Rejected or AppointmentStatus.Cancelled or AppointmentStatus.Expired;
+
+        public Task<int> ExpireOldRequestsAsync()
+        {
+            var now = DateTime.Now;
+
+            // One UPDATE in the database (no loading into memory):
+            // UPDATE Appointments SET Status = 'Expired' WHERE Status = 'Pending' AND StartTime <= now
+            return db.Appointments
+                .Where(a => a.Status == AppointmentStatus.Pending && a.StartTime <= now)
+                .ExecuteUpdateAsync(set => set.SetProperty(a => a.Status, AppointmentStatus.Expired));
+        }
 
         public static string FullVetName(Veterinarian vet) =>
             $"{vet.Title} {vet.User?.FullName}".Trim();

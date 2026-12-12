@@ -83,6 +83,7 @@ builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
+builder.Services.AddHostedService<AppointmentExpiryService>(); // marks old pending requests as Expired
 
 // Rate limiting: stops scripts from guessing passwords or flooding the API.
 // Each IP address (or each token, for the API) has its own counter.

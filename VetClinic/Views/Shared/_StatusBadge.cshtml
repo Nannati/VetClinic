@@ -7,7 +7,8 @@
         AppointmentStatus.Approved => "text-bg-success",
         AppointmentStatus.Rejected => "text-bg-danger",
         AppointmentStatus.Completed => "text-bg-primary",
+        AppointmentStatus.Expired => "text-bg-light border",
         _ => "text-bg-secondary"
     };
 }
-<span class="badge @css">@Model</span>
+<span class="badge @css" title="@(Model == AppointmentStatus.Expired ? "Nobody approved this request before its time" : null)">@Model</span>

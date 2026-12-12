@@ -20,7 +20,7 @@ VetClinic is a veterinary clinic appointment and patient tracking system built w
 - **Clinic and services:** Working hours for each day, and services such as examination, vaccination, dental cleaning and grooming, each with a duration and price.
 - **Veterinarians:** Specialties, the services they offer and their weekly working hours.
 - **Pet owners and pets:** Membership, several pets per owner (species, breed, birth date, weight, photo), vaccination records with next dose dates, and the vet's examination notes.
-- **Appointments:** Members see the free times of every vet and book one. The system checks the clinic's and the vet's hours, the service duration, past dates and clashes with other appointments. New appointments are "Pending" until the admin or the vet approves or rejects them. After the visit the vet completes the appointment with an examination note.
+- **Appointments:** Members see the free times of every vet and book one. The system checks the clinic's and the vet's hours, the service duration, past dates and clashes with other appointments. New appointments are "Pending" until the admin or the vet approves or rejects them. If nobody answers before the appointment time, the request becomes "Expired" automatically. After the visit the vet completes the appointment with an examination note.
 - **REST API:** JSON endpoints that use DTOs, filter with LINQ and return the correct status codes.
 - **MCP server:** Tools an AI assistant can call to see free times and vaccine dates, and to book appointments.
 
@@ -181,7 +181,7 @@ erDiagram
 ```
 
 - The appointment keeps its own copy of the duration and price, so changing a service later doesn't change old appointments.
-- Appointment status: `Pending`, `Approved`, `Rejected`, `Completed`, `Cancelled`.
+- Appointment status: `Pending`, `Approved`, `Rejected`, `Completed`, `Cancelled`, `Expired`. A background task marks requests that are still pending when their time comes as `Expired`.
 - The many-to-many tables between veterinarians and specialties/services are created by EF Core.
 
 ## Screenshots

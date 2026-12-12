@@ -29,11 +29,14 @@ namespace VetClinic.Services
         Task<ServiceResult> ApproveAsync(int? vetId, int id);
         Task<ServiceResult> RejectAsync(int? vetId, int id, string? reason);
 
+        // Pending requests whose start time has passed become Expired. Returns how many changed.
+        Task<int> ExpireOldRequestsAsync();
+
         // Only the appointment's own vet completes it and writes the examination note.
         Task<ServiceResult> CompleteAsync(int vetId, int id, ExaminationNote note);
         Task<ServiceResult> UpdateNoteAsync(int vetId, int id, ExaminationNote note);
 
-        // Admin only: removes a rejected or cancelled appointment for good.
+        // Admin only: removes a rejected, cancelled or expired appointment for good.
         Task<ServiceResult> DeleteAsync(int id);
     }
 }
