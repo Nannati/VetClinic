@@ -120,12 +120,11 @@
 
                     @foreach (var vet in Model.FreeTimes)
                     {
-                        var initials = string.Concat(vet.VetName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                            .Where(w => !w.EndsWith('.')).Take(2).Select(w => w[0]));
                         <div class="card mb-3">
                             <div class="card-body">
                                 <div class="d-flex align-items-center gap-2 mb-2">
-                                    <span class="avatar">@initials</span>
+                                    @* The vet's photo, or the initials of the name without the title ("Mehmet Kaya" -> MK). *@
+                                    <partial name="_Thumb" model="new Thumb(vet.Vet is null ? null : Photos.Vet(vet.Vet), null, vet.Vet?.User?.FullName ?? vet.VetName, Round: true, Small: true)" />
                                     <h3 class="h6 mb-0">@vet.VetName</h3>
                                 </div>
                                 @if (vet.Times.Count == 0)

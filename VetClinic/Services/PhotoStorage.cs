@@ -52,6 +52,14 @@ namespace VetClinic.Services
             return fileName;
         }
 
+        public string SaveCopy(string sourcePath)
+        {
+            Directory.CreateDirectory(Folder);
+            var fileName = Guid.NewGuid() + Path.GetExtension(sourcePath).ToLowerInvariant();
+            File.Copy(sourcePath, Path.Combine(Folder, fileName));
+            return fileName;
+        }
+
         public void Delete(string fileName)
         {
             // File.Delete would throw if the folder itself is missing, so check first.

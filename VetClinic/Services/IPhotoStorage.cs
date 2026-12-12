@@ -9,6 +9,9 @@ namespace VetClinic.Services
         // Saves the photo and returns its new file name.
         Task<string> SaveAsync(IFormFile photo);
 
+        // Copies a photo file from disk (used for the sample data) and returns its new file name.
+        string SaveCopy(string sourcePath);
+
         void Delete(string fileName);
 
         // Full path of a saved photo, or null if the file is missing.

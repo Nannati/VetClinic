@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Models;
+using VetClinic.Services;
 
 namespace VetClinic.Data
 {
@@ -18,6 +19,8 @@ namespace VetClinic.Data
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var photos = scope.ServiceProvider.GetRequiredService<IPhotoStorage>();
+            var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
 
             // Creates the database and tables if they do not exist yet.
             await db.Database.MigrateAsync();
@@ -28,7 +31,7 @@ namespace VetClinic.Data
             await SeedClinicAsync(db);
             await SeedServicesAndSpecialtiesAsync(db);
             await SeedVeterinariansAsync(db, userManager);
-            await SeedMemberAsync(db, userManager);
+            await SeedMemberAsync(db, userManager, photos, env);
         }
 
         private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
@@ -168,7 +171,8 @@ namespace VetClinic.Data
         }
 
         // A sample pet owner with one pet ("Pamuk", the example from the assignment).
-        private static async Task SeedMemberAsync(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        private static async Task SeedMemberAsync(
+            ApplicationDbContext db, UserManager<ApplicationUser> userManager, IPhotoStorage photos, IWebHostEnvironment env)
         {
             // Only the first time. Otherwise a deleted Pamuk would come back at the next start.
             if (await userManager.FindByEmailAsync("uye@vetclinic.com") is not null) return;
@@ -197,6 +201,11 @@ namespace VetClinic.Data
                 DateGiven = today.AddMonths(-6),
                 NextDoseDate = today.AddMonths(6)
             });
+
+            // Pamuk's photo (Data/SeedPhotos/pamuk.jpg, from Unsplash) is copied like an uploaded photo.
+            var samplePhoto = Path.Combine(env.ContentRootPath, "Data", "SeedPhotos", "pamuk.jpg");
+            if (File.Exists(samplePhoto))
+                pamuk.PhotoPath = photos.SaveCopy(samplePhoto);
 
             db.Pets.Add(pamuk);
             await db.SaveChangesAsync();

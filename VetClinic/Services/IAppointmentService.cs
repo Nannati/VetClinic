@@ -6,7 +6,11 @@ namespace VetClinic.Services
     public record BookingRequest(int PetId, int VeterinarianId, int ClinicServiceId, DateTime StartTime, string? OwnerNote);
 
     // The free start times of one vet on one day.
-    public record VetFreeTimes(int VeterinarianId, string VetName, List<DateTime> Times);
+    // Vet is the vet itself, for pages that show the vet's photo.
+    public record VetFreeTimes(int VeterinarianId, string VetName, List<DateTime> Times)
+    {
+        public Veterinarian? Vet { get; init; }
+    }
 
     public interface IAppointmentService
     {

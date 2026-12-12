@@ -66,7 +66,7 @@ namespace VetClinic.Services
                     }
                 }
 
-                result.Add(new VetFreeTimes(vet.Id, FullVetName(vet), times.Distinct().Order().ToList()));
+                result.Add(new VetFreeTimes(vet.Id, FullVetName(vet), times.Distinct().Order().ToList()) { Vet = vet });
             }
 
             return result;
