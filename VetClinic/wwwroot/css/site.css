@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------
-   VetClinic theme: light, clean clinic look with purple accents.
+   VetClinic theme: navy and sky blue, Raleway headings.
    Bootstrap reads these CSS variables everywhere, so changing them
    here recolors every page.
    --------------------------------------------------------------- */
@@ -24,42 +24,83 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-:root {
-  --vc-purple-50: #EEEDFE;
-  --vc-purple-100: #CECBF6;
-  --vc-purple-200: #AFA9EC;
-  --vc-purple-400: #7F77DD;
-  --vc-purple-600: #534AB7;
-  --vc-purple-800: #3C3489;
-  --vc-purple-900: #26215C;
 
-  --vc-page: #F7F6FB;
-  --vc-border: #E7E5F0;
-  --vc-text: #1E1B33;
-  --vc-muted: #6B6882;
+/* Raleway (headings) and Amatic SC (small handwritten words), stored in wwwroot/lib.
+   Both use the SIL Open Font License. */
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../lib/raleway/raleway-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../lib/raleway/raleway-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Amatic SC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../lib/amatic-sc/amatic-sc-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Amatic SC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../lib/amatic-sc/amatic-sc-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --vc-blue-50: #EEF4FE;
+  --vc-blue-100: #DCE8FD;
+  --vc-blue-200: #B6CEFA;
+  --vc-blue-400: #5C8FF2;
+  --vc-blue-600: #2F6FED;
+  --vc-blue-800: #1B4FBF;
+  --vc-blue-900: #0F1E3D;
+
+  --vc-page: #F5F8FC;
+  --vc-navy: #0F1E3D;
+  --vc-navy-700: #1A2B4F;
+  --vc-border: #E3E9F2;
+  --vc-text: #0F1E3D;
+  --vc-muted: #5B6B85;
 
   --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --bs-body-bg: var(--vc-page);
   --bs-body-color: var(--vc-text);
   --bs-secondary-color: var(--vc-muted);
-  --bs-secondary-bg: #F1F0F8;
-  --bs-tertiary-bg: #F4F3FA;
+  --bs-secondary-bg: #EEF2F8;
+  --bs-tertiary-bg: #F1F5FA;
   --bs-border-color: var(--vc-border);
   --bs-border-radius: 0.5rem;
   --bs-border-radius-lg: 0.75rem;
   --bs-emphasis-color: #000000;
 
-  --bs-link-color: var(--vc-purple-600);
-  --bs-link-color-rgb: 83, 74, 183;
-  --bs-link-hover-color: var(--vc-purple-800);
-  --bs-link-hover-color-rgb: 60, 52, 137;
+  --bs-link-color: var(--vc-blue-600);
+  --bs-link-color-rgb: 47, 111, 237;
+  --bs-link-hover-color: var(--vc-blue-800);
+  --bs-link-hover-color-rgb: 27, 79, 191;
 
-  --bs-primary: var(--vc-purple-600);
-  --bs-primary-rgb: 83, 74, 183;
-  --bs-primary-text-emphasis: var(--vc-purple-800);
-  --bs-primary-bg-subtle: var(--vc-purple-50);
-  --bs-primary-border-subtle: var(--vc-purple-100);
-  --bs-code-color: var(--vc-purple-800);
+  --bs-primary: var(--vc-blue-600);
+  --bs-primary-rgb: 47, 111, 237;
+  --bs-primary-text-emphasis: var(--vc-blue-800);
+  --bs-primary-bg-subtle: var(--vc-blue-50);
+  --bs-primary-border-subtle: var(--vc-blue-100);
+  --bs-code-color: var(--vc-blue-800);
 }
 
 html {
@@ -83,12 +124,26 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: "Raleway", var(--bs-font-sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--vc-navy);
+}
+
+/* A small handwritten word next to a heading, e.g. "pethealth" */
+.hand {
+  font-family: "Amatic SC", cursive;
+  font-weight: 700;
+  color: var(--vc-blue-600);
+  font-size: 1.6em;
+  line-height: 1;
+  display: inline-block;
+  transform: rotate(-4deg);
+  letter-spacing: 0.02em;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.25rem rgba(83, 74, 183, 0.2);
+  box-shadow: 0 0 0 0.25rem rgba(47, 111, 237, 0.2);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -112,17 +167,17 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   --bs-card-border-color: var(--vc-border);
   --bs-card-border-radius: 0.75rem;
   --bs-card-inner-border-radius: calc(0.75rem - 1px);
-  --bs-card-cap-bg: #FAFAFD;
+  --bs-card-cap-bg: #F8FAFD;
 }
 
 .card.shadow-sm {
-  box-shadow: 0 1px 2px rgba(30, 27, 51, 0.04) !important;
+  box-shadow: 0 1px 2px rgba(15, 30, 61, 0.04) !important;
 }
 
 .table {
   --bs-table-bg: transparent;
   --bs-table-border-color: var(--vc-border);
-  --bs-table-hover-bg: var(--vc-purple-50);
+  --bs-table-hover-bg: var(--vc-blue-50);
 }
 
 .table > thead th {
@@ -140,12 +195,12 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--vc-purple-400);
+  border-color: var(--vc-blue-400);
 }
 
 .form-check-input:checked {
-  background-color: var(--vc-purple-600);
-  border-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
 }
 
 /* Buttons */
@@ -154,46 +209,46 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .btn-primary {
-  --bs-btn-bg: var(--vc-purple-600);
-  --bs-btn-border-color: var(--vc-purple-600);
-  --bs-btn-hover-bg: var(--vc-purple-800);
-  --bs-btn-hover-border-color: var(--vc-purple-800);
-  --bs-btn-active-bg: var(--vc-purple-800);
-  --bs-btn-active-border-color: var(--vc-purple-800);
-  --bs-btn-disabled-bg: var(--vc-purple-600);
-  --bs-btn-disabled-border-color: var(--vc-purple-600);
+  --bs-btn-bg: var(--vc-blue-600);
+  --bs-btn-border-color: var(--vc-blue-600);
+  --bs-btn-hover-bg: var(--vc-blue-800);
+  --bs-btn-hover-border-color: var(--vc-blue-800);
+  --bs-btn-active-bg: var(--vc-blue-800);
+  --bs-btn-active-border-color: var(--vc-blue-800);
+  --bs-btn-disabled-bg: var(--vc-blue-600);
+  --bs-btn-disabled-border-color: var(--vc-blue-600);
 }
 
 .btn-outline-primary {
-  --bs-btn-color: var(--vc-purple-600);
-  --bs-btn-border-color: var(--vc-purple-600);
-  --bs-btn-hover-bg: var(--vc-purple-600);
-  --bs-btn-hover-border-color: var(--vc-purple-600);
-  --bs-btn-active-bg: var(--vc-purple-800);
-  --bs-btn-active-border-color: var(--vc-purple-800);
+  --bs-btn-color: var(--vc-blue-600);
+  --bs-btn-border-color: var(--vc-blue-600);
+  --bs-btn-hover-bg: var(--vc-blue-600);
+  --bs-btn-hover-border-color: var(--vc-blue-600);
+  --bs-btn-active-bg: var(--vc-blue-800);
+  --bs-btn-active-border-color: var(--vc-blue-800);
 }
 
 .btn-outline-secondary {
   --bs-btn-color: var(--vc-text);
   --bs-btn-border-color: var(--vc-border);
   --bs-btn-hover-color: var(--vc-text);
-  --bs-btn-hover-bg: #F1F0F8;
-  --bs-btn-hover-border-color: #D9D6E8;
+  --bs-btn-hover-bg: #EEF2F8;
+  --bs-btn-hover-border-color: #D3DCEA;
   --bs-btn-active-color: var(--vc-text);
-  --bs-btn-active-bg: #E9E7F4;
-  --bs-btn-active-border-color: #D9D6E8;
+  --bs-btn-active-bg: #E6ECF5;
+  --bs-btn-active-border-color: #D3DCEA;
 }
 
 /* Time buttons on the booking page */
 .btn-check:checked + .btn-outline-primary {
   color: #FFFFFF;
-  background-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
 }
 
 /* Admin sidebar */
 .nav-pills {
-  --bs-nav-pills-link-active-bg: var(--vc-purple-50);
-  --bs-nav-pills-link-active-color: var(--vc-purple-800);
+  --bs-nav-pills-link-active-bg: var(--vc-blue-50);
+  --bs-nav-pills-link-active-color: var(--vc-blue-800);
 }
 
 /* Pet photos */
@@ -208,7 +263,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   align-items: center;
   justify-content: center;
   font-size: 4rem;
-  background-color: var(--vc-purple-50);
+  background-color: var(--vc-blue-50);
 }
 
 .pet-photo-small {
@@ -228,7 +283,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--vc-purple-100);
+  background-color: var(--vc-blue-100);
 }
 
 .hero-photo-empty .app-logo {
@@ -244,8 +299,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
-  background-color: var(--vc-purple-50);
-  color: var(--vc-purple-600);
+  background-color: var(--vc-blue-50);
+  color: var(--vc-blue-600);
   font-size: 1.3rem;
 }
 
@@ -254,12 +309,12 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .service-card:hover {
-  border-color: var(--vc-purple-200);
+  border-color: var(--vc-blue-200);
   transform: translateY(-2px);
 }
 
 .price-tag {
-  color: var(--vc-purple-600);
+  color: var(--vc-blue-600);
   font-weight: 600;
 }
 
@@ -270,11 +325,11 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .cta-band {
-  background-color: var(--vc-purple-600);
+  background-color: var(--vc-navy);
   border-radius: 1.25rem;
 }
 
-/* Navbar links: icon + text, the current page is purple */
+/* Navbar links: icon + text, the current page is blue */
 .app-navbar {
   padding-top: 0.6rem;
   padding-bottom: 0.6rem;
@@ -299,12 +354,12 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .app-navbar .nav-link:hover {
   color: var(--vc-text);
-  background-color: #F4F3FA;
+  background-color: #F1F5FA;
 }
 
 .app-navbar .nav-link.active {
-  color: var(--vc-purple-600);
-  background-color: var(--vc-purple-50);
+  color: var(--vc-blue-600);
+  background-color: var(--vc-blue-50);
 }
 
 /* Round initials avatar in the user menu */
@@ -315,46 +370,46 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--vc-purple-50);
-  color: var(--vc-purple-800);
+  background-color: var(--vc-blue-50);
+  color: var(--vc-blue-800);
   font-weight: 600;
   font-size: 0.8rem;
 }
 
 .dropdown-menu {
   --bs-dropdown-border-color: var(--vc-border);
-  --bs-dropdown-link-active-bg: var(--vc-purple-50);
-  --bs-dropdown-link-active-color: var(--vc-purple-800);
+  --bs-dropdown-link-active-bg: var(--vc-blue-50);
+  --bs-dropdown-link-active-color: var(--vc-blue-800);
   border-radius: 0.75rem;
 }
 
-/* Login and register: a card split into a purple side and the form */
+/* Login and register: a card split into a navy side and the form */
 .auth-card {
   max-width: 980px;
   margin: 1rem auto 2rem;
   border-radius: 1.25rem;
-  box-shadow: 0 10px 30px rgba(38, 33, 92, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 30, 61, 0.08);
 }
 
 .auth-side {
-  background-color: var(--vc-purple-600);
+  background-color: var(--vc-navy);
   color: #FFFFFF;
   min-height: 260px;
 }
 
 .auth-side .bi-check-circle-fill {
-  color: var(--vc-purple-100);
+  color: var(--vc-blue-100);
 }
 
-/* With a photo: the photo, darkened with purple so the white text stays readable */
+/* With a photo: the photo, darkened with navy so the white text stays readable */
 .auth-side-photo {
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 0 0 2000px rgba(38, 33, 92, 0.62);
+  box-shadow: inset 0 0 0 2000px rgba(15, 30, 61, 0.62);
 }
 
 .input-group-text {
-  background-color: #FAFAFD;
+  background-color: #F8FAFD;
   border-color: var(--vc-border);
   color: var(--vc-muted);
 }
@@ -369,23 +424,23 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .appointment-card:hover {
-  border-color: var(--vc-purple-200);
-  box-shadow: 0 4px 14px rgba(38, 33, 92, 0.06);
+  border-color: var(--vc-blue-200);
+  box-shadow: 0 4px 14px rgba(15, 30, 61, 0.06);
 }
 
-/* "14 DEC" block on appointment cards. Approved ones are filled purple. */
+/* "14 DEC" block on appointment cards. Approved ones are filled blue. */
 .date-block {
   width: 3.4rem;
   flex-shrink: 0;
   text-align: center;
   border-radius: 0.6rem;
   padding: 0.4rem 0;
-  background-color: var(--vc-purple-50);
-  color: var(--vc-purple-800);
+  background-color: var(--vc-blue-50);
+  color: var(--vc-blue-800);
 }
 
 .date-block-strong {
-  background-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
   color: #FFFFFF;
 }
 
@@ -413,8 +468,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--vc-purple-100);
-  color: var(--vc-purple-800);
+  background-color: var(--vc-blue-100);
+  color: var(--vc-blue-800);
   font-size: 1.2rem;
 }
 
@@ -428,9 +483,9 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .add-tile:hover {
-  border-color: var(--vc-purple-400);
-  color: var(--vc-purple-600);
-  background-color: var(--vc-purple-50);
+  border-color: var(--vc-blue-400);
+  color: var(--vc-blue-600);
+  background-color: var(--vc-blue-50);
 }
 
 .empty-card {
@@ -457,9 +512,9 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   line-height: 1.2;
 }
 
-/* Vet timeline: a purple line on the left with the day's appointments */
+/* Vet timeline: a blue line on the left with the day's appointments */
 .timeline {
-  border-left: 2px solid var(--vc-purple-100);
+  border-left: 2px solid var(--vc-blue-100);
   margin-left: 0.4rem;
   padding-left: 1.1rem;
 }
@@ -478,29 +533,29 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   height: 10px;
   border-radius: 50%;
   background-color: #FFFFFF;
-  border: 2px solid var(--vc-purple-200);
+  border: 2px solid var(--vc-blue-200);
 }
 
 .timeline-now::before {
-  background-color: var(--vc-purple-600);
-  border-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
 }
 
 /* Bar chart on the admin overview */
 .bar-track {
   height: 0.6rem;
   border-radius: 1rem;
-  background-color: #F1F0F8;
+  background-color: #EEF2F8;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
   border-radius: 1rem;
-  background-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
 }
 
-/* Admin menu: tabs with a purple line under the current page */
+/* Admin menu: tabs with a blue line under the current page */
 .admin-tabs {
   gap: 0.25rem;
   border-bottom: 1px solid var(--vc-border);
@@ -523,8 +578,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .admin-tabs .nav-link.active {
-  color: var(--vc-purple-600);
-  border-bottom-color: var(--vc-purple-600);
+  color: var(--vc-blue-600);
+  border-bottom-color: var(--vc-blue-600);
 }
 
 /* Tabs can also be <button>s (My Appointments) */
@@ -579,23 +634,23 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .stepper-item.current {
-  color: var(--vc-purple-600);
+  color: var(--vc-blue-600);
   font-weight: 600;
 }
 
 .stepper-item.current .stepper-dot {
-  border-color: var(--vc-purple-600);
-  color: var(--vc-purple-600);
+  border-color: var(--vc-blue-600);
+  color: var(--vc-blue-600);
 }
 
 .stepper-item.done .stepper-dot {
-  background-color: var(--vc-purple-600);
-  border-color: var(--vc-purple-600);
+  background-color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
   color: #FFFFFF;
 }
 
 .stepper-item.done:not(:last-child)::after {
-  background-color: var(--vc-purple-200);
+  background-color: var(--vc-blue-200);
 }
 
 @media (max-width: 575.98px) {
@@ -622,17 +677,17 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .choice-card:hover {
-  border-color: var(--vc-purple-200);
+  border-color: var(--vc-blue-200);
 }
 
 .btn-check:checked + .choice-card {
-  border-color: var(--vc-purple-600);
-  background-color: var(--vc-purple-50);
-  box-shadow: 0 0 0 1px var(--vc-purple-600);
+  border-color: var(--vc-blue-600);
+  background-color: var(--vc-blue-50);
+  box-shadow: 0 0 0 1px var(--vc-blue-600);
 }
 
 .btn-check:focus-visible + .choice-card {
-  outline: 2px solid var(--vc-purple-400);
+  outline: 2px solid var(--vc-blue-400);
   outline-offset: 2px;
 }
 
@@ -680,7 +735,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .back-link:hover {
-  color: var(--vc-purple-600);
+  color: var(--vc-blue-600);
 }
 
 .form-card .card-body {

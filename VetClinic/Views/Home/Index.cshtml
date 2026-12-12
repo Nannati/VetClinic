@@ -10,7 +10,7 @@
     var todayHours = hours.TryGetValue(today, out var t) && !t.IsClosed ? t : null;
     var openDays = hours.Values.Count(h => !h.IsClosed);
 
-    // The big photo is wwwroot/images/hero.jpg. Until it is added, a purple panel is shown instead.
+    // The big photo is wwwroot/images/hero.jpg. Until it is added, a blue panel is shown instead.
     var hasHeroPhoto = System.IO.File.Exists(System.IO.Path.Combine(Env.WebRootPath, "images", "hero.jpg"));
 
     string Initials(string name) =>
