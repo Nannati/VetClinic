@@ -7,7 +7,8 @@ namespace VetClinic.Services
 {
     public class VeterinarianService(
         ApplicationDbContext db,
-        UserManager<ApplicationUser> userManager) : IVeterinarianService
+        UserManager<ApplicationUser> userManager,
+        VetPhotoStorage vetPhotos) : IVeterinarianService
     {
         public Task<List<Veterinarian>> GetAllAsync() =>
             VetsWithDetails().OrderBy(v => v.User!.FullName).ToListAsync();
@@ -39,6 +40,9 @@ namespace VetClinic.Services
             if (input.ServiceIds.Count == 0)
                 return (ServiceResult.Fail("Select at least one service."), 0);
 
+            if (input.Photo is not null && await vetPhotos.ValidateAsync(input.Photo) is { } photoError)
+                return (ServiceResult.Fail(photoError), 0);
+
             // Two tables are filled (login account + vet profile). If anything fails before
             // CommitAsync, everything is rolled back, so no half-created vet is left behind.
             await using var transaction = await db.Database.BeginTransactionAsync();
@@ -62,6 +66,10 @@ namespace VetClinic.Services
             var vet = new Veterinarian { UserId = user.Id, Title = input.Title, Bio = input.Bio };
             await SetSpecialtiesAndServicesAsync(vet, input);
 
+            // The photo is saved last, so a failed step above never leaves a stray file.
+            if (input.Photo is not null)
+                vet.PhotoPath = await vetPhotos.SaveAsync(input.Photo);
+
             db.Veterinarians.Add(vet);
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -78,12 +86,27 @@ namespace VetClinic.Services
             if (vet is null)
                 return ServiceResult.NotFound("Veterinarian not found.");
 
+            if (input.Photo is not null && await vetPhotos.ValidateAsync(input.Photo) is { } photoError)
+                return ServiceResult.Fail(photoError);
+
             vet.User!.FullName = input.FullName.Trim();
             vet.Title = input.Title;
             vet.Bio = input.Bio;
             await SetSpecialtiesAndServicesAsync(vet, input);
 
+            // A new photo replaces the old one; "remove" just clears it.
+            var oldPhoto = vet.PhotoPath;
+            if (input.Photo is not null)
+                vet.PhotoPath = await vetPhotos.SaveAsync(input.Photo);
+            else if (input.RemovePhoto)
+                vet.PhotoPath = null;
+
             await db.SaveChangesAsync();
+
+            // The old file is deleted only after the database change is saved.
+            if (oldPhoto is not null && oldPhoto != vet.PhotoPath)
+                vetPhotos.Delete(oldPhoto);
+
             return ServiceResult.Success();
         }
 
@@ -108,6 +131,10 @@ namespace VetClinic.Services
                 return ServiceResult.Fail(Describe(deleted));
 
             await transaction.CommitAsync();
+
+            if (vet.PhotoPath is not null)
+                vetPhotos.Delete(vet.PhotoPath);
+
             return ServiceResult.Success();
         }
 

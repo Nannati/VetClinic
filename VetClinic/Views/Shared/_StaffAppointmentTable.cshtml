@@ -35,7 +35,7 @@ else
                             {
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <partial name="_Thumb" model="@(new Thumb(Photos.Vet(a.Veterinarian!.User?.FullName ?? ""), null, a.Veterinarian.User?.FullName, Round: true, Small: true))" />
+                                        <partial name="_Thumb" model="@(new Thumb(Photos.Vet(a.Veterinarian!), null, a.Veterinarian.User?.FullName, Round: true, Small: true))" />
                                         @VetClinic.Services.AppointmentService.FullVetName(a.Veterinarian)
                                     </div>
                                 </td>

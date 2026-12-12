@@ -194,7 +194,7 @@
             @foreach (var vet in Model.Veterinarians)
             {
                 var name = AppointmentService.FullVetName(vet);
-                var vetPhoto = vet.User is null ? null : Photos.Vet(vet.User.FullName);
+                var vetPhoto = Photos.Vet(vet);
                 <div class="col">
                     <div class="card h-100 vet-card">
                         <div class="service-media vet-media">

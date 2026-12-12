@@ -10,7 +10,7 @@
 
 <div class="card form-card">
     <div class="card-body">
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <div class="row">
                 <div class="col-sm-6 mb-3">
@@ -38,4 +38,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pet-photo.js" asp-append-version="true"></script>
 }

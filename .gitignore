@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Uploaded pet photos (user data, not code)
 App_Data/
+
+# Uploaded vet profile photos (user data, like App_Data)
+VetClinic/wwwroot/uploads/

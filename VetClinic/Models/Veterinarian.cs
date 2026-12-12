@@ -19,6 +19,11 @@ namespace VetClinic.Models
         [Display(Name = "About")]
         public string? Bio { get; set; }
 
+        // File name of the profile photo in wwwroot/uploads/vets (null = no photo uploaded).
+        // The photo is public: it is shown on the home page.
+        [StringLength(100)]
+        public string? PhotoPath { get; set; }
+
         // Many-to-many: a vet has several specialties and offers several services.
         public ICollection<Specialty> Specialties { get; set; } = new List<Specialty>();
         public ICollection<ClinicService> Services { get; set; } = new List<ClinicService>();

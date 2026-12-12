@@ -34,7 +34,7 @@ else
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-3">
-                                    <partial name="_Thumb" model="@(new Thumb(Photos.Vet(v.User!.FullName), null, v.User.FullName, Round: true))" />
+                                    <partial name="_Thumb" model="@(new Thumb(Photos.Vet(v), null, v.User!.FullName, Round: true))" />
                                     <div>
                                         <div class="fw-semibold">@v.Title @v.User.FullName</div>
                                         <div class="small text-muted">@v.User.Email</div>

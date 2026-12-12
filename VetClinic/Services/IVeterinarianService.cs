@@ -8,7 +8,9 @@ namespace VetClinic.Services
         string? Title,
         string? Bio,
         List<int> SpecialtyIds,
-        List<int> ServiceIds);
+        List<int> ServiceIds,
+        IFormFile? Photo = null,       // a new profile photo (optional)
+        bool RemovePhoto = false);     // Edit only: remove the current photo
 
     public interface IVeterinarianService
     {

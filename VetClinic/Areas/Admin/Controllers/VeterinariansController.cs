@@ -10,7 +10,7 @@ namespace VetClinic.Areas.Admin.Controllers
     // [FromRoute] makes sure the id always comes from the address, not from a form field.
     [Area("Admin")]
     [Authorize(Roles = Roles.Admin)]
-    public class VeterinariansController(IVeterinarianService vets, ICatalogService catalog) : Controller
+    public class VeterinariansController(IVeterinarianService vets, ICatalogService catalog, SitePhotos sitePhotos) : Controller
     {
         public async Task<IActionResult> Index()
         {
@@ -61,7 +61,8 @@ namespace VetClinic.Areas.Admin.Controllers
                 Title = vet.Title,
                 Bio = vet.Bio,
                 SpecialtyIds = vet.Specialties.Select(s => s.Id).ToList(),
-                ServiceIds = vet.Services.Select(s => s.Id).ToList()
+                ServiceIds = vet.Services.Select(s => s.Id).ToList(),
+                CurrentPhotoUrl = sitePhotos.Vet(vet)
             });
         }
 
@@ -69,8 +70,12 @@ namespace VetClinic.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit([FromRoute] int id, VetEditViewModel model)
         {
-            if (await vets.GetAsync(id) is null)
+            var existing = await vets.GetAsync(id);
+            if (existing is null)
                 return NotFound();
+
+            // Not a form field: shown again if the page comes back with errors.
+            model.CurrentPhotoUrl = sitePhotos.Vet(existing);
 
             if (ModelState.IsValid)
             {
@@ -137,7 +142,7 @@ namespace VetClinic.Areas.Admin.Controllers
         // ---------- Helpers ----------
 
         private static VeterinarianInput ToInput(VetEditViewModel m) =>
-            new(m.FullName, m.Title, m.Bio, m.SpecialtyIds, m.ServiceIds);
+            new(m.FullName, m.Title, m.Bio, m.SpecialtyIds, m.ServiceIds, m.Photo, m.RemovePhoto);
 
         // Options for the checkboxes in the form.
         private async Task LoadOptionsAsync()

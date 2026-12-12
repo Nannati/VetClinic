@@ -22,6 +22,15 @@ namespace VetClinic.Areas.Admin.Models
         // Ids of the ticked checkboxes.
         public List<int> SpecialtyIds { get; set; } = [];
         public List<int> ServiceIds { get; set; } = [];
+
+        [Display(Name = "Profile Photo (optional)")]
+        public IFormFile? Photo { get; set; }
+
+        [Display(Name = "Remove the current photo")]
+        public bool RemovePhoto { get; set; }
+
+        // Edit only: the photo shown above the file field (not posted back).
+        public string? CurrentPhotoUrl { get; set; }
     }
 
     // Adding a vet also needs the login account details.

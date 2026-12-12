@@ -83,6 +83,7 @@ builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
+builder.Services.AddSingleton<VetPhotoStorage>(); // vet profile photos (wwwroot/uploads/vets)
 builder.Services.AddSingleton<SitePhotos>(); // service and vet photos by name
 builder.Services.AddHostedService<AppointmentExpiryService>(); // marks old pending requests as Expired
 

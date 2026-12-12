@@ -8,7 +8,10 @@ namespace VetClinic.Services
 
         private string Folder => Path.Combine(env.ContentRootPath, "App_Data", "PetPhotos");
 
-        public async Task<string?> ValidateAsync(IFormFile photo)
+        public Task<string?> ValidateAsync(IFormFile photo) => CheckAsync(photo);
+
+        // Shared with VetPhotoStorage: size, extension and the file's first bytes.
+        public static async Task<string?> CheckAsync(IFormFile photo)
         {
             if (photo.Length == 0)
                 return "The photo file is empty.";

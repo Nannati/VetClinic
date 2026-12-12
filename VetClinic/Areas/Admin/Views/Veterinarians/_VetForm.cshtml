@@ -19,6 +19,31 @@
 </div>
 
 <div class="mb-3">
+    <label asp-for="Photo" class="form-label"></label>
+    <div class="d-flex align-items-center gap-3">
+        @* The current photo (Edit), replaced by a preview when a new file is chosen (pet-photo.js). *@
+        @if (Model.CurrentPhotoUrl is not null)
+        {
+            <img src="@Url.Content(Model.CurrentPhotoUrl)" asp-append-version="true" class="thumb thumb-round thumb-lg" alt="Current photo" />
+        }
+        <img id="photo-preview" class="thumb thumb-round thumb-lg d-none" alt="Preview of the chosen photo" />
+        <div class="flex-grow-1">
+            <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png" class="form-control"
+                   data-max-mb="@VetClinic.Services.PhotoStorage.MaxSizeMb" />
+            <div class="form-text">A square JPG or PNG works best, at most @VetClinic.Services.PhotoStorage.MaxSizeMb MB. It is shown on the home page.</div>
+            <span asp-validation-for="Photo" class="text-danger"></span>
+        </div>
+    </div>
+    @if (Model.CurrentPhotoUrl is not null && Model.CurrentPhotoUrl.StartsWith(VetClinic.Services.VetPhotoStorage.UrlFolder))
+    {
+        <div class="form-check mt-2">
+            <input asp-for="RemovePhoto" class="form-check-input" />
+            <label asp-for="RemovePhoto" class="form-check-label"></label>
+        </div>
+    }
+</div>
+
+<div class="mb-3">
     <label asp-for="Bio" class="form-label"></label>
     <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
     <span asp-validation-for="Bio" class="text-danger"></span>
