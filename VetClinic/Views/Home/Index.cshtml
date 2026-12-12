@@ -140,7 +140,7 @@
     }
     else
     {
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 service-grid">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 service-grid">
             @foreach (var service in Model.Services)
             {
                 <div class="col">
@@ -213,7 +213,7 @@
 
 @* Veterinarians on a blue section. *@
 <section id="vets" class="home-band home-band-blue mb-5">
-    <div class="mb-4">
+    <div class="mb-4 text-center">
         <h2 class="h2 text-white mb-0">Meet our veterinarians</h2>
         <div class="hand hand-lg hand-light">with love</div>
     </div>
@@ -223,7 +223,7 @@
     }
     else
     {
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 justify-content-center">
             @foreach (var vet in Model.Veterinarians)
             {
                 var name = AppointmentService.FullVetName(vet);

@@ -979,23 +979,104 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 /* Big rounded sections: navy for services, blue for the vets */
+/* Colored bands stretch across the whole screen (edge to edge), while their
+   content stays as wide as the page. 50% = half the page, 50vw = half the screen. */
 .home-band {
-  border-radius: 2rem;
-  padding: 3rem 1.5rem;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 3.5rem max(1rem, calc(50vw - 50% + 0.75rem));
 }
 
 @media (min-width: 768px) {
   .home-band {
-    padding: 3.5rem 3rem;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
   }
 }
 
+/* Soft paw prints, rings, leaves and dots in the background (images/decor) */
 .home-band-navy {
-  background-color: var(--vc-navy);
+  background:
+    url("../images/decor/paw-light-a.svg") left 3% top 2.5rem / 110px no-repeat,
+    url("../images/decor/ring-light.svg") right -70px top -70px / 260px no-repeat,
+    url("../images/decor/leaf-light.svg") right 3% bottom 3rem / 100px no-repeat,
+    url("../images/decor/dots-light.svg") left 2% bottom 2.5rem / 130px no-repeat,
+    url("../images/decor/paw-light-b.svg") right 7% top 40% / 80px no-repeat,
+    var(--vc-navy);
 }
 
 .home-band-blue {
-  background-color: var(--vc-blue-600);
+  background:
+    url("../images/decor/ring-light.svg") left -80px bottom -80px / 280px no-repeat,
+    url("../images/decor/paw-light-b.svg") left 4% top 3rem / 100px no-repeat,
+    url("../images/decor/dots-light.svg") right 3% top 2.5rem / 130px no-repeat,
+    url("../images/decor/leaf-light.svg") left 8% bottom 4rem / 90px no-repeat,
+    url("../images/decor/paw-light-a.svg") right 5% bottom 3rem / 120px no-repeat,
+    var(--vc-blue-600);
+}
+
+@media (min-width: 1400px) {
+  .home-hero::before {
+    display: block;
+  }
+}
+
+/* The full-width bands are exactly as wide as the screen; hide the few pixels
+   the scrollbar would otherwise add as a sideways scroll. */
+body {
+  overflow-x: clip;
+}
+
+/* Hero: shapes in the empty space on both sides, and a light blue block behind the photo */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-hero::before {
+  /* Only on wide screens, where there is empty space beside the text */
+  display: none;
+  content: "";
+  position: absolute;
+  top: -1.5rem;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("../images/decor/dots-blue.svg") left 2% top 8% / 120px no-repeat,
+    url("../images/decor/paw-blue-a.svg") left 4% bottom 8% / 100px no-repeat,
+    url("../images/decor/ring-blue.svg") right 2% top 4% / 150px no-repeat,
+    url("../images/decor/paw-blue-b.svg") right 3% bottom 6% / 110px no-repeat,
+    url("../images/decor/leaf-blue.svg") left 46% bottom 4% / 80px no-repeat;
+}
+
+.hero-frame {
+  isolation: isolate;
+}
+
+.hero-frame::before {
+  content: "";
+  position: absolute;
+  top: -1.5rem;
+  right: -1.5rem;
+  width: 75%;
+  height: 70%;
+  border-radius: 2rem;
+  background-color: var(--vc-blue-100);
+  z-index: -1;
+}
+
+.hero-frame::after {
+  content: "";
+  position: absolute;
+  left: -2.5rem;
+  top: 2rem;
+  width: 110px;
+  height: 110px;
+  background: url("../images/decor/dots-blue.svg") center / contain no-repeat;
+  z-index: -1;
 }
 
 .home-band-blue .hand-light {
@@ -1047,6 +1128,10 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border: 0;
   border-radius: 1.1rem;
   overflow: hidden;
+}
+
+.vet-media {
+  aspect-ratio: 1 / 1;
 }
 
 .vet-media img {
