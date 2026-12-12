@@ -165,8 +165,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .card {
   --bs-card-bg: #FFFFFF;
   --bs-card-border-color: var(--vc-border);
-  --bs-card-border-radius: 0.75rem;
-  --bs-card-inner-border-radius: calc(0.75rem - 1px);
+  --bs-card-border-radius: 1rem;
+  --bs-card-inner-border-radius: calc(1rem - 1px);
   --bs-card-cap-bg: #F8FAFD;
 }
 
@@ -440,7 +440,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .date-block-strong {
-  background-color: var(--vc-blue-600);
+  background-color: var(--vc-navy);
   color: #FFFFFF;
 }
 
@@ -496,7 +496,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .stat-card {
   background-color: #FFFFFF;
   border: 1px solid var(--vc-border);
-  border-radius: 0.75rem;
+  border-left: 4px solid var(--vc-blue-600);
+  border-radius: 1rem;
   padding: 0.9rem 1.1rem;
   height: 100%;
 }
@@ -682,8 +683,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .btn-check:checked + .choice-card {
   border-color: var(--vc-blue-600);
-  background-color: var(--vc-blue-50);
-  box-shadow: 0 0 0 1px var(--vc-blue-600);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--vc-blue-600), 0 6px 16px rgba(47, 111, 237, 0.12);
 }
 
 .btn-check:focus-visible + .choice-card {
@@ -1075,4 +1076,57 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .hours-list li.is-today {
   color: var(--vc-blue-600);
   font-weight: 600;
+}
+
+/* Booking: the chosen time turns navy, the summary is a navy card */
+.btn-check:checked + .time-btn {
+  background-color: var(--vc-navy);
+  border-color: var(--vc-navy);
+  color: #FFFFFF;
+}
+
+.time-btn {
+  border-color: var(--vc-border);
+  color: var(--vc-navy);
+  background-color: #FFFFFF;
+}
+
+.time-btn:hover {
+  border-color: var(--vc-blue-600);
+  color: var(--vc-blue-600);
+  background-color: #FFFFFF;
+}
+
+.booking-summary {
+  --bs-card-bg: var(--vc-navy);
+  border: 0;
+  color: #C7D2E6;
+}
+
+.booking-summary .summary-list dt {
+  color: #8FA0BF;
+}
+
+.booking-summary .summary-list dd {
+  color: #FFFFFF;
+}
+
+.summary-price {
+  border-top: 1px solid var(--vc-navy-700);
+  color: #8FA0BF;
+}
+
+.summary-note {
+  color: #8FA0BF;
+}
+
+.booking-summary .btn-primary:disabled {
+  --bs-btn-disabled-bg: var(--vc-navy-700);
+  --bs-btn-disabled-border-color: var(--vc-navy-700);
+  --bs-btn-disabled-color: #8FA0BF;
+  opacity: 1;
+}
+
+.choice-card {
+  border-radius: 1rem;
 }

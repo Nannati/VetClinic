@@ -10,7 +10,8 @@
     var petName = Model.Pets.FirstOrDefault(p => p.Value == Model.PetId?.ToString())?.Text;
 }
 
-<h1 class="h3 mb-3">Book an Appointment</h1>
+<h1 class="h3 mb-0">Book an Appointment</h1>
+<div class="hand mb-3">for your best friend</div>
 
 @if (Model.Pets.Count == 0)
 {
@@ -160,7 +161,8 @@
     <aside class="col-lg-4">
         <div class="card booking-summary">
             <div class="card-body">
-                <h2 class="h6 mb-3">Your appointment</h2>
+                <h2 class="h5 text-white mb-0">Your visit</h2>
+                <div class="hand hand-light mb-3">almost there</div>
                 <dl class="summary-list mb-3">
                     <dt>Pet</dt>
                     <dd>@(petName ?? "-")</dd>
@@ -173,16 +175,16 @@
                 </dl>
                 @if (Model.SelectedService is not null)
                 {
-                    <div class="d-flex justify-content-between border-top pt-3 mb-3">
-                        <span class="text-body-secondary">Price</span>
-                        <span class="fw-semibold">@Model.SelectedService.Price.ToString("N2") ₺</span>
+                    <div class="summary-price d-flex justify-content-between align-items-baseline pt-3 mb-3">
+                        <span>Price</span>
+                        <span class="fs-4 fw-bold text-white">@Model.SelectedService.Price.ToString("N2") ₺</span>
                     </div>
                 }
                 <button type="submit" form="booking-form" class="btn btn-primary w-100" id="book-button"
                         disabled="@(Model.FreeTimes is null || Model.FreeTimes.All(v => v.Times.Count == 0))">
                     Request Appointment
                 </button>
-                <p class="small text-body-secondary mt-2 mb-0">
+                <p class="small summary-note mt-2 mb-0">
                     <i class="bi bi-info-circle me-1"></i>The clinic confirms the request. You can cancel it until it starts.
                 </p>
             </div>
