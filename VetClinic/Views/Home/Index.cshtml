@@ -25,6 +25,27 @@
         return "heart-pulse";
     }
 
+    // A photo for a service or a vet, if there is one, found by name:
+    //   "Dental Cleaning" -> images/services/dental-cleaning.jpg
+    //   "Ayşe Yılmaz"     -> images/vets/ayse-yilmaz.jpg
+    // Cards without a photo show an icon or initials in the same size box, so all cards stay equal.
+    string? PhotoFor(string folder, string name)
+    {
+        var file = Slug(name) + ".jpg";
+        return System.IO.File.Exists(System.IO.Path.Combine(Env.WebRootPath, "images", folder, file))
+            ? $"~/images/{folder}/{file}" : null;
+    }
+
+    // "Ayşe Yılmaz" -> "ayse-yilmaz": lower case, Turkish letters without their marks, words joined by "-".
+    static string Slug(string name)
+    {
+        var plain = name.Replace('ı', 'i').Replace('İ', 'I').Normalize(System.Text.NormalizationForm.FormD);
+        var letters = plain.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c)
+            != System.Globalization.UnicodeCategory.NonSpacingMark);
+        return string.Join('-', string.Concat(letters).ToLowerInvariant()
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     // Where the service cards and the last button lead: members book, visitors sign up first,
     // vets and the admin go to their own start page.
     var bookUrl = User.IsInRole(Roles.Member) ? Url.Action("Book", "Appointments", new { area = "" })
@@ -77,7 +98,7 @@
         <div class="hero-frame">
             @if (hasHeroPhoto)
             {
-                <img class="hero-photo" src="~/images/hero.jpg" asp-append-version="true" alt="A veterinarian examining a pet" />
+                <img class="hero-photo" src="~/images/hero.jpg" asp-append-version="true" alt="A happy dog holding a toy" />
             }
             else
             {
@@ -123,9 +144,20 @@
             @foreach (var service in Model.Services)
             {
                 <div class="col">
+                    @{ var photo = PhotoFor("services", service.Name); }
                     <a class="card h-100 service-card text-reset text-decoration-none" href="@bookUrl">
-                        <div class="card-body d-flex flex-column">
-                            <div class="service-icon mb-3"><i class="bi bi-@ServiceIcon(service.Name)"></i></div>
+                        <div class="service-media">
+                            @if (photo is not null)
+                            {
+                                <img src="@Url.Content(photo)" asp-append-version="true" alt="@service.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="service-media-empty"><i class="bi bi-@ServiceIcon(service.Name)"></i></div>
+                            }
+                            <span class="service-icon service-icon-chip"><i class="bi bi-@ServiceIcon(service.Name)"></i></span>
+                        </div>
+                        <div class="card-body d-flex flex-column pt-4">
                             <h3 class="h6 mb-1">@service.Name</h3>
                             @if (!string.IsNullOrWhiteSpace(service.Description))
                             {
@@ -195,15 +227,23 @@
             @foreach (var vet in Model.Veterinarians)
             {
                 var name = AppointmentService.FullVetName(vet);
+                var vetPhoto = vet.User is null ? null : PhotoFor("vets", vet.User.FullName);
                 <div class="col">
-                    <div class="card h-100">
+                    <div class="card h-100 vet-card">
+                        <div class="service-media vet-media">
+                            @if (vetPhoto is not null)
+                            {
+                                <img src="@Url.Content(vetPhoto)" asp-append-version="true" alt="@name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="service-media-empty fw-semibold">@Initials(vet.User?.FullName ?? name)</div>
+                            }
+                        </div>
                         <div class="card-body">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <span class="avatar avatar-lg">@Initials(vet.User?.FullName ?? name)</span>
-                                <div>
-                                    <h3 class="h6 mb-0">@name</h3>
-                                    <div class="small text-body-secondary">@vet.Services.Count services</div>
-                                </div>
+                            <div class="mb-2">
+                                <h3 class="h6 mb-0">@name</h3>
+                                <div class="small text-body-secondary">@vet.Services.Count services</div>
                             </div>
                             @if (!string.IsNullOrWhiteSpace(vet.Bio))
                             {
