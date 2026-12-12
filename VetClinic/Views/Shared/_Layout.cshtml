@@ -8,6 +8,8 @@
                     && (controllers.Length == 0 || controllers.Contains(currentController, StringComparer.OrdinalIgnoreCase));
         return match ? "active" : "";
     }
+
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,12 +23,49 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinic.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(signedIn ? "has-sidebar" : "")">
+@if (signedIn)
+{
+    @* Logged-in users: navy menu on the left, page on the right.
+       On small screens the menu slides in from the left (Bootstrap offcanvas). *@
+    <div class="app-shell">
+        <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="app-sidebar" aria-label="Menu">
+            <div class="offcanvas-header d-lg-none">
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button>
+            </div>
+            <div class="app-sidebar-body">
+                <partial name="_Sidebar" />
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar" aria-label="Open menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <a class="d-lg-none d-flex align-items-center gap-2 fw-bold text-decoration-none text-body" asp-area="" asp-controller="Dashboard" asp-action="Index">
+                    <partial name="_Logo" /> VetClinic
+                </a>
+                <div class="ms-auto">
+                    <partial name="_LoginPartial" />
+                </div>
+            </header>
+            <main role="main" class="app-content">
+                @RenderBody()
+            </main>
+            <footer class="app-footer text-body-secondary">
+                &copy; 2026 - VetClinic - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </footer>
+        </div>
+    </div>
+}
+else
+{
+    @* Visitors: a simple top bar. *@
     <header>
-        <nav class="navbar navbar-expand-md app-navbar border-bottom mb-4">
+        <nav class="navbar navbar-expand-md app-navbar border-bottom">
             <div class="container">
-                @* The logo opens the start page of the logged-in user, or the home page for visitors. *@
-                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="@(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Home")" asp-action="Index">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
                     <partial name="_Logo" />
                     <span>VetClinic</span>
                 </a>
@@ -36,53 +75,27 @@
                 </button>
                 <div id="main-nav" class="navbar-collapse collapse">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link @Active("", "Home")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Home</a>
-                        </li>
-                        @if (User.IsInRole(VetClinic.Data.Roles.Member))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("", "Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Dashboard</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("", "Pets", "Vaccinations")" asp-area="" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i> My Pets</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("", "Appointments")" asp-area="" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar3"></i> Appointments</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(VetClinic.Data.Roles.Veterinarian))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Today" ? "active" : "")" asp-area="" asp-controller="Schedule" asp-action="Today"><i class="bi bi-sun"></i> Today</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() != "Today" ? Active("", "Schedule") : "")" asp-area="" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check"></i> My Schedule</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(VetClinic.Data.Roles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Panel</a>
-                            </li>
-                        }
+                        <li class="nav-item"><a class="nav-link @Active("", "Home")" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#services">Services</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#vets">Our Vets</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#hours">Hours</a></li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
+    <div class="container pt-4">
         <main role="main" class="pb-4">
             @RenderBody()
         </main>
     </div>
-
     <footer class="border-top footer text-body-secondary py-3">
         <div class="container">
             &copy; 2026 - VetClinic - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+}
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

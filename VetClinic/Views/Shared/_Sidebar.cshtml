@@ -1,0 +1,60 @@
+@using VetClinic.Data
+@{
+    // The navy menu on the left for logged-in users. Each role sees its own pages.
+    var area = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    // "active" for the link of the page you are on.
+    string Active(string linkArea, string linkController, string? linkAction = null) =>
+        string.Equals(area, linkArea, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(controller, linkController, StringComparison.OrdinalIgnoreCase)
+        && (linkAction is null || string.Equals(action, linkAction, StringComparison.OrdinalIgnoreCase))
+            ? "active" : "";
+}
+
+<a class="sidebar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index">
+    <partial name="_Logo" />
+    <span>VetClinic</span>
+</a>
+
+<nav class="sidebar-nav" aria-label="Main menu">
+    @if (User.IsInRole(Roles.Member))
+    {
+        <a class="sidebar-link @Active("", "Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i>Dashboard</a>
+        <a class="sidebar-link @Active("", "Appointments")" asp-area="" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar3"></i>Appointments</a>
+        <a class="sidebar-link @(Active("", "Pets") + Active("", "Vaccinations"))" asp-area="" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i>My Pets</a>
+    }
+
+    @if (User.IsInRole(Roles.Veterinarian))
+    {
+        <a class="sidebar-link @Active("", "Schedule", "Today")" asp-area="" asp-controller="Schedule" asp-action="Today"><i class="bi bi-sun"></i>Today</a>
+        <a class="sidebar-link @(action != "Today" ? Active("", "Schedule") : "")" asp-area="" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check"></i>My Schedule</a>
+    }
+
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a class="sidebar-link @Active("Admin", "Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i>Overview</a>
+        <a class="sidebar-link @Active("Admin", "Appointments")" asp-area="Admin" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar3"></i>Appointments</a>
+        <div class="sidebar-label">Clinic</div>
+        <a class="sidebar-link @Active("Admin", "Veterinarians")" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index"><i class="bi bi-person-badge"></i>Veterinarians</a>
+        <a class="sidebar-link @Active("Admin", "Services")" asp-area="Admin" asp-controller="Services" asp-action="Index"><i class="bi bi-list-check"></i>Services</a>
+        <a class="sidebar-link @Active("Admin", "Specialties")" asp-area="Admin" asp-controller="Specialties" asp-action="Index"><i class="bi bi-award"></i>Specialties</a>
+        <a class="sidebar-link @Active("Admin", "Clinic")" asp-area="Admin" asp-controller="Clinic" asp-action="Index"><i class="bi bi-clock"></i>Clinic and Hours</a>
+    }
+
+    <div class="sidebar-label">Account</div>
+    <a class="sidebar-link @Active("", "Tokens")" asp-area="" asp-controller="Tokens" asp-action="Index"><i class="bi bi-key"></i>Access Tokens</a>
+    <a class="sidebar-link @(area == "Identity" ? "active" : "")" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="bi bi-person"></i>My Account</a>
+    <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Clinic Website</a>
+</nav>
+
+@if (User.IsInRole(Roles.Member))
+{
+    @* A short call to action at the bottom of the member's menu. *@
+    <div class="sidebar-card">
+        <div class="hand">need a visit?</div>
+        <p class="small mb-2">Pick a service and a free time in under a minute.</p>
+        <a class="btn btn-primary btn-sm w-100" asp-area="" asp-controller="Appointments" asp-action="Book"><i class="bi bi-plus-lg me-1"></i>Book Appointment</a>
+    </div>
+}
