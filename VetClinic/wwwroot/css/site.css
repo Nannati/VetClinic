@@ -1183,3 +1183,22 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .choice-card {
   border-radius: 1rem;
 }
+
+/* Big screens: Bootstrap stops the page at 1320px, which leaves wide empty
+   sides on 1920px+ monitors. Let it grow a little more there. Laptops and
+   phones keep the normal Bootstrap widths. */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1520px;
+  }
+
+  .app-content {
+    max-width: 1400px;
+  }
+}
+
+@media (min-width: 1900px) {
+  .container {
+    max-width: 1680px;
+  }
+}
