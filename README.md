@@ -18,7 +18,7 @@ Sakarya University · Web Programming Course Project · Fall 2026-2027
 VetClinic is a veterinary clinic appointment and patient tracking system built with ASP.NET Core MVC.
 
 - **Clinic and services:** Working hours for each day, and services such as examination, vaccination, dental cleaning and grooming, each with a duration and price.
-- **Veterinarians:** Specialties, the services they offer and their weekly working hours.
+- **Veterinarians:** Profile photo, specialties, the services they offer and their weekly working hours.
 - **Pet owners and pets:** Membership, several pets per owner (species, breed, birth date, weight, photo), vaccination records with next dose dates, and the vet's examination notes.
 - **Appointments:** Members see the free times of every vet and book one. The system checks the clinic's and the vet's hours, the service duration, past dates and clashes with other appointments. New appointments are "Pending" until the admin or the vet approves or rejects them. If nobody answers before the appointment time, the request becomes "Expired" automatically. After the visit the vet completes the appointment with an examination note.
 - **REST API:** JSON endpoints that use DTOs, filter with LINQ and return the correct status codes.
@@ -39,6 +39,8 @@ Every user only sees their own data. Asking for another user's pet or appointmen
 1. Open `VetClinic.slnx` in Visual Studio 2026 and press **F5**.
 2. On the first start, the app creates the database (`VetClinicDb`, SQL Server LocalDB) with migrations and adds sample data.
 
+The project needs the **.NET 10 SDK**. `global.json` selects it, because a newer preview SDK on the same computer fails to build the Razor views.
+
 ## Test Accounts
 
 | Role | Email | Password |
@@ -57,7 +59,8 @@ The sample member has a cat named "Pamuk" with two vaccination records.
 - Entity Framework Core 10 (Code First, Migrations), LINQ
 - ASP.NET Core Identity (roles, login cookie) and personal access tokens for the API
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
-- Bootstrap 5 (dark purple theme), HTML5, CSS3, JavaScript, jQuery (client-side validation)
+- Bootstrap 5 with a custom navy and blue theme, HTML5, CSS3, JavaScript, jQuery (client-side validation)
+- Fonts: Raleway (headings), Inter (text), Amatic SC (handwritten labels)
 
 ## Project Structure
 
@@ -71,6 +74,7 @@ The sample member has a cat named "Pamuk" with two vaccination records.
 | `Areas/Admin/` | Admin panel |
 | `Api/` | DTOs and the access token login handler |
 | `Mcp/` | MCP tools |
+| `wwwroot/images/` | Home page photos, service and vet photos, background shapes |
 
 ## Database Model (ER Diagram)
 
@@ -117,6 +121,7 @@ erDiagram
         string UserId FK
         string Title
         string Bio
+        string PhotoPath
     }
     Specialty {
         int Id PK
@@ -188,9 +193,11 @@ erDiagram
 
 | | |
 |---|---|
+| **Log in:** login and register pages ![Log in](docs/screenshots/login.jpg) | **Member dashboard:** upcoming visits, pets and the last examination note ![Member dashboard](docs/screenshots/member-dashboard.jpg) |
 | **Booking:** free times of each vet for the chosen service and day ![Booking](docs/screenshots/booking.jpg) | **Pet details** with vaccination records ![Pet details](docs/screenshots/pet-details.jpg) |
 | **Vet schedule:** the vet's own appointments with filters ![Vet schedule](docs/screenshots/vet-schedule.jpg) | **Admin overview** ![Admin overview](docs/screenshots/admin-overview.jpg) |
-| **Admin appointments:** approve or reject any appointment ![Admin appointments](docs/screenshots/admin-appointments.jpg) | **Access tokens** for the REST API and MCP ![Access tokens](docs/screenshots/access-tokens.jpg) |
+| **Admin appointments:** approve or reject any appointment ![Admin appointments](docs/screenshots/admin-appointments.jpg) | **Edit veterinarian:** profile photo, specialties and services ![Edit veterinarian](docs/screenshots/admin-vet-edit.jpg) |
+| **Access tokens** for the REST API and MCP ![Access tokens](docs/screenshots/access-tokens.jpg) | |
 
 ## REST API
 
@@ -362,23 +369,26 @@ If a rule fails (for example the time is taken, or there is no pet with that nam
 ### Connecting an AI Assistant
 
 1. Log in as a member and create a token on the **Access Tokens** page.
-2. Add the server to an MCP client. For example in VS Code (`.vscode/mcp.json`):
+2. Add the server to an MCP client. For example GitHub Copilot in VS Code reads `.mcp.json` in the project folder:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "vetclinic": {
       "type": "http",
-      "url": "https://localhost:7053/mcp",
-      "headers": { "Authorization": "Bearer vc_your_token_here" }
+      "url": "http://localhost:5099/mcp",
+      "headers": { "Authorization": "Bearer ${VETCLINIC_TOKEN}" }
     }
   }
 }
 ```
 
-3. Ask, for example: *"When is Pamuk's next vaccine?"* or *"Book a general examination for Pamuk next Monday morning."*
+   The token is kept in the `VETCLINIC_TOKEN` environment variable, so it is never written into a file.
+3. Ask, for example: *"When is Pamuk's next vaccine?"* or *"Book a general examination for Pamuk on Monday at 10:00."*
 
-![MCP tool calls](docs/screenshots/mcp-tools.jpg)
+| | |
+|---|---|
+| **Read:** the assistant calls `asi_takvimi` and answers with Pamuk's next vaccine ![MCP read tool](docs/screenshots/mcp-tools.jpg) | **Write:** to book a visit, the assistant calls `hizmetler`, `hayvanlarim` and `uygun_saatler` to find the service, the pet and a free time, then `randevu_olustur` creates the appointment (Pending) ![MCP write tool](docs/screenshots/mcp-write.jpg) |
 
 ## Security
 
@@ -387,4 +397,11 @@ If a rule fails (for example the time is taken, or there is no pet with that nam
 - Access tokens are 32 random bytes. Only their SHA-256 hash is stored, so a copy of the database doesn't contain working tokens. Deleting a token blocks it immediately, and tokens of a locked account stop working.
 - Rate limiting: at most 10 login or register attempts per minute per IP address, and 100 API/MCP requests per minute per token.
 - Forms use anti-forgery tokens. EF Core sends all values as SQL parameters.
-- Pet photos are checked (JPG/PNG only, max 2 MB) and are only shown to their owner.
+- Pet photos are checked (JPG/PNG only, max 2 MB, and the file's first bytes must really be a JPG or PNG) and are only shown to their owner.
+- Vet profile photos get the same checks. They are saved with a random file name, because the uploaded name can't be trusted.
+
+## Photo Credits
+
+- Pet and service photos: [Unsplash](https://unsplash.com) (free to use under the Unsplash License).
+- Sample photo of Pamuk (`Data/SeedPhotos/pamuk.jpg`): Amy Chen on Unsplash.
+- Veterinarian portraits: AI-generated images (Google Gemini); they don't show real people.
