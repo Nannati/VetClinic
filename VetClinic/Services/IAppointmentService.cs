@@ -5,6 +5,9 @@ namespace VetClinic.Services
     // What a member sends to book an appointment.
     public record BookingRequest(int PetId, int VeterinarianId, int ClinicServiceId, DateTime StartTime, string? OwnerNote);
 
+    // What the admin can change on an existing appointment.
+    public record AppointmentChange(int VeterinarianId, DateTime StartTime, string? OwnerNote);
+
     // The free start times of one vet on one day.
     // Vet is the vet itself, for pages that show the vet's photo.
     public record VetFreeTimes(int VeterinarianId, string VetName, List<DateTime> Times)
@@ -42,5 +45,9 @@ namespace VetClinic.Services
 
         // Admin only: removes a rejected, cancelled or expired appointment for good.
         Task<ServiceResult> DeleteAsync(int id);
+
+        // Admin only: moves an upcoming appointment to another vet, day or time, or changes
+        // the owner's note. The same booking rules are checked as for a new appointment.
+        Task<ServiceResult> UpdateAsync(int id, AppointmentChange change);
     }
 }

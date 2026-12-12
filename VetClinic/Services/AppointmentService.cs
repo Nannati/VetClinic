@@ -133,7 +133,9 @@ namespace VetClinic.Services
         }
 
         // Every booking rule, in order. Returns an error message, or null when the time is fine.
-        private async Task<string?> CheckTimeAsync(Veterinarian vet, ClinicService service, Pet pet, DateTime start, DateTime end)
+        // ignoreId: when an appointment is moved, it must not clash with itself.
+        private async Task<string?> CheckTimeAsync(
+            Veterinarian vet, ClinicService service, Pet pet, DateTime start, DateTime end, int? ignoreId = null)
         {
             if (!vet.Services.Any(x => x.Id == service.Id))
                 return "This veterinarian does not offer this service.";
@@ -165,6 +167,7 @@ namespace VetClinic.Services
             // Two time ranges overlap when each one starts before the other one ends.
             var vetBusy = await db.Appointments.AnyAsync(a =>
                 a.VeterinarianId == vet.Id
+                && a.Id != ignoreId
                 && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
                 && a.StartTime < end && start < a.EndTime);
             if (vetBusy)
@@ -172,6 +175,7 @@ namespace VetClinic.Services
 
             var petBusy = await db.Appointments.AnyAsync(a =>
                 a.PetId == pet.Id
+                && a.Id != ignoreId
                 && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
                 && a.StartTime < end && start < a.EndTime);
             if (petBusy)
@@ -332,6 +336,57 @@ namespace VetClinic.Services
         }
 
         // Used by the pages to show only the buttons that would work.
+        public async Task<ServiceResult> UpdateAsync(int id, AppointmentChange change)
+        {
+            var s = change.StartTime;
+            var start = new DateTime(s.Year, s.Month, s.Day, s.Hour, s.Minute, 0);
+
+            try
+            {
+                // Same protection as BookAsync against two changes at the same moment.
+                await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+                var appointment = await db.Appointments
+                    .Include(a => a.Pet)
+                    .Include(a => a.ClinicService)
+                    .FirstOrDefaultAsync(a => a.Id == id);
+                if (appointment is null)
+                    return ServiceResult.NotFound("Appointment not found.");
+
+                if (!CanEdit(appointment))
+                    return ServiceResult.Fail("Only upcoming pending or approved appointments can be changed.");
+
+                var vet = await db.Veterinarians
+                    .Include(v => v.Services)
+                    .Include(v => v.Availabilities)
+                    .FirstOrDefaultAsync(v => v.Id == change.VeterinarianId);
+                if (vet is null)
+                    return ServiceResult.NotFound("Veterinarian not found.");
+
+                // The duration copied at booking time is kept, so the visit stays as long as it was booked.
+                var end = start.AddMinutes(appointment.DurationMinutes);
+                var error = await CheckTimeAsync(vet, appointment.ClinicService!, appointment.Pet!, start, end, ignoreId: id);
+                if (error is not null)
+                    return ServiceResult.Fail(error);
+
+                appointment.VeterinarianId = vet.Id;
+                appointment.StartTime = start;
+                appointment.EndTime = end;
+                appointment.OwnerNote = Clean(change.OwnerNote);
+
+                await db.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return ServiceResult.Success();
+            }
+            catch (Exception ex) when (IsDeadlock(ex))
+            {
+                return ServiceResult.Fail("Someone else was booking at the same moment. Please try again.");
+            }
+        }
+
+        // Only appointments that haven't happened yet and are still active can be moved.
+        public static bool CanEdit(Appointment a) => CanCancel(a);
+
         public static bool CanApprove(Appointment a) =>
             a.Status == AppointmentStatus.Pending && a.StartTime > DateTime.Now;
 

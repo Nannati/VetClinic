@@ -20,7 +20,7 @@ VetClinic is a veterinary clinic appointment and patient tracking system built w
 - **Clinic and services:** Working hours for each day, and services such as examination, vaccination, dental cleaning and grooming, each with a duration and price.
 - **Veterinarians:** Profile photo, specialties, the services they offer and their weekly working hours.
 - **Pet owners and pets:** Membership, several pets per owner (species, breed, birth date, weight, photo), vaccination records with next dose dates, and the vet's examination notes.
-- **Appointments:** Members see the free times of every vet and book one. The system checks the clinic's and the vet's hours, the service duration, past dates and clashes with other appointments. New appointments are "Pending" until the admin or the vet approves or rejects them. If nobody answers before the appointment time, the request becomes "Expired" automatically. After the visit the vet completes the appointment with an examination note.
+- **Appointments:** Members see the free times of every vet and book one. The system checks the clinic's and the vet's hours, the service duration, past dates and clashes with other appointments. New appointments are "Pending" until the admin or the vet approves or rejects them. If nobody answers before the appointment time, the request becomes "Expired" automatically. The admin can move an upcoming appointment to another vet, day or time; the same booking rules are checked again. After the visit the vet completes the appointment with an examination note.
 - **REST API:** JSON endpoints that use DTOs, filter with LINQ and return the correct status codes.
 - **MCP server:** Tools an AI assistant can call to see free times and vaccine dates, and to book appointments.
 
@@ -28,7 +28,7 @@ VetClinic is a veterinary clinic appointment and patient tracking system built w
 
 | Role | What they can do |
 |---|---|
-| **Admin** | Manages clinic hours, services, specialties and veterinarians; approves, rejects or deletes any appointment |
+| **Admin** | Manages clinic hours, services, specialties and veterinarians; approves, rejects, edits (moves to another vet, day or time) or deletes any appointment |
 | **Veterinarian** (`Veteriner`) | Sees their own schedule, approves or rejects their appointments, writes examination notes |
 | **Member** (`Uye`, pet owner) | Manages their pets and vaccinations, books and cancels appointments, reads examination notes |
 
