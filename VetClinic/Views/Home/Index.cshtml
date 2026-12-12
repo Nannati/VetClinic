@@ -13,25 +13,33 @@
     // The big photo is wwwroot/images/hero.jpg. Until it is added, a blue panel is shown instead.
     var hasHeroPhoto = System.IO.File.Exists(System.IO.Path.Combine(Env.WebRootPath, "images", "hero.jpg"));
 
+    // A line icon for each service, picked by a word in its name.
+    string ServiceIcon(string name)
+    {
+        var n = name.ToLowerInvariant();
+        if (n.Contains("vaccin")) return "shield-plus";
+        if (n.Contains("dental") || n.Contains("teeth")) return "emoji-smile";
+        if (n.Contains("groom")) return "scissors";
+        if (n.Contains("spay") || n.Contains("neuter") || n.Contains("surgery")) return "bandaid";
+        if (n.Contains("exam") || n.Contains("check")) return "clipboard2-pulse";
+        return "heart-pulse";
+    }
+
+    // Where the service cards and the last button lead: members book, visitors sign up first,
+    // vets and the admin go to their own start page.
+    var bookUrl = User.IsInRole(Roles.Member) ? Url.Action("Book", "Appointments", new { area = "" })
+        : User.Identity?.IsAuthenticated == true ? Url.Action("Index", "Dashboard", new { area = "" })
+        : Url.Page("/Account/Register", new { area = "Identity" });
+
     string Initials(string name) =>
         string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
 }
 
-@* Hero: welcome text, the next step for whoever is looking, and a photo. *@
-<section class="row align-items-center g-5 py-3 py-lg-5 mb-4">
+@* Hero: headline with a small handwritten word, buttons for whoever is looking, and the photo. *@
+<section class="home-hero row align-items-center g-5 mb-5">
     <div class="col-lg-6">
-        @if (todayHours is not null)
-        {
-            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2 mb-3">
-                <i class="bi bi-clock me-1"></i> Open today @todayHours.OpenTime.ToString("HH:mm") - @todayHours.CloseTime.ToString("HH:mm")
-            </span>
-        }
-        else
-        {
-            <span class="badge rounded-pill text-bg-light border px-3 py-2 mb-3"><i class="bi bi-moon me-1"></i> Closed today</span>
-        }
-
-        <h1 class="display-5 fw-bold lh-sm mb-3">Caring for your pet, one visit at a time</h1>
+        <h1 class="home-title mb-1">The best care for your best friend, at every stage</h1>
+        <div class="hand hand-lg mb-3">pethealth</div>
         <p class="lead text-body-secondary mb-4">
             @clinicName lets you book a visit online in under a minute, keep track of every vaccine
             and read your vet's notes after each examination.
@@ -40,16 +48,16 @@
         <div class="d-flex flex-wrap gap-2">
             @if (User.IsInRole(Roles.Member))
             {
-                <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Book"><i class="bi bi-calendar-plus me-1"></i> Book an Appointment</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="Pets" asp-action="Index">My Pets</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Book"><i class="bi bi-calendar-plus me-1"></i> Book a Visit</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Dashboard" asp-action="Index">My Dashboard</a>
             }
             else if (User.IsInRole(Roles.Veterinarian))
             {
-                <a class="btn btn-primary btn-lg" asp-controller="Schedule" asp-action="Index"><i class="bi bi-calendar-check me-1"></i> My Schedule</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Schedule" asp-action="Today"><i class="bi bi-sun me-1"></i> Today's Schedule</a>
             }
             else if (User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-primary btn-lg" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i> Admin Panel</a>
+                <a class="btn btn-primary btn-lg" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid me-1"></i> Admin Panel</a>
             }
             else
             {
@@ -59,85 +67,153 @@
         </div>
 
         <div class="d-flex gap-4 mt-4 pt-2">
-            <div><div class="fs-4 fw-bold">@Model.Veterinarians.Count</div><div class="small text-body-secondary">Veterinarians</div></div>
-            <div><div class="fs-4 fw-bold">@Model.Services.Count</div><div class="small text-body-secondary">Services</div></div>
-            <div><div class="fs-4 fw-bold">@openDays</div><div class="small text-body-secondary">Days a week</div></div>
+            <div><div class="fs-3 fw-bold home-stat">@Model.Veterinarians.Count</div><div class="small text-body-secondary">Veterinarians</div></div>
+            <div><div class="fs-3 fw-bold home-stat">@Model.Services.Count</div><div class="small text-body-secondary">Services</div></div>
+            <div><div class="fs-3 fw-bold home-stat">@openDays</div><div class="small text-body-secondary">Days a week</div></div>
         </div>
     </div>
 
     <div class="col-lg-6">
-        @if (hasHeroPhoto)
-        {
-            <img class="hero-photo" src="~/images/hero.jpg" asp-append-version="true" alt="A veterinarian examining a pet" />
-        }
-        else
-        {
-            <div class="hero-photo hero-photo-empty">
-                <partial name="_Logo" />
-            </div>
-        }
-    </div>
-</section>
+        <div class="hero-frame">
+            @if (hasHeroPhoto)
+            {
+                <img class="hero-photo" src="~/images/hero.jpg" asp-append-version="true" alt="A veterinarian examining a pet" />
+            }
+            else
+            {
+                <div class="hero-photo hero-photo-empty">
+                    <partial name="_Logo" />
+                </div>
+            }
 
-@* How it works in three steps. *@
-<section class="mb-5">
-    <h2 class="h4 mb-1">How it works</h2>
-    <p class="text-body-secondary mb-3">From sign-up to the vet's notes in three steps.</p>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="feature-icon mb-3"><i class="bi bi-person-plus"></i></div>
-                    <h3 class="h6 mb-1">1. Add your pet</h3>
-                    <p class="text-body-secondary small mb-0">Create an account and add your pets with their breed, age, weight and a photo.</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="feature-icon mb-3"><i class="bi bi-calendar-week"></i></div>
-                    <h3 class="h6 mb-1">2. Pick a time</h3>
-                    <p class="text-body-secondary small mb-0">Choose a service and a day, then pick one of the vets' free times. The clinic confirms it.</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="feature-icon mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
-                    <h3 class="h6 mb-1">3. Visit the vet</h3>
-                    <p class="text-body-secondary small mb-0">After the visit, the diagnosis and treatment are saved online, next to your pet's vaccines.</p>
+            @* A small card on top of the photo with today's hours. *@
+            <div class="hero-badge">
+                <span class="hero-badge-icon"><i class="bi bi-clock"></i></span>
+                <div>
+                    @if (todayHours is not null)
+                    {
+                        <div class="fw-semibold">Open today</div>
+                        <div class="small text-body-secondary">@todayHours.OpenTime.ToString("HH:mm") - @todayHours.CloseTime.ToString("HH:mm")</div>
+                    }
+                    else
+                    {
+                        <div class="fw-semibold">Closed today</div>
+                        <div class="small text-body-secondary">Book for another day</div>
+                    }
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-@* Services with duration and price. *@
-<section id="services" class="mb-5">
-    <h2 class="h4 mb-1">Our services</h2>
-    <p class="text-body-secondary mb-3">Prices include the examination. Every visit is booked for its full duration.</p>
+@* Services on a navy section, as white cards with an arrow. *@
+<section id="services" class="home-band home-band-navy mb-5">
+    <div class="text-center mb-4">
+        <h2 class="h2 text-white mb-0">Everything your pet needs</h2>
+        <div class="hand hand-lg hand-light">wellbeing</div>
+        <p class="text-white-50 mt-2 mb-0">Prices include the examination. Every visit is booked for its full duration.</p>
+    </div>
     @if (Model.Services.Count == 0)
     {
-        <div class="alert alert-info">No services yet.</div>
+        <p class="text-center text-white-50">No services yet.</p>
     }
     else
     {
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 service-grid">
             @foreach (var service in Model.Services)
             {
                 <div class="col">
-                    <div class="card h-100 service-card">
+                    <a class="card h-100 service-card text-reset text-decoration-none" href="@bookUrl">
                         <div class="card-body d-flex flex-column">
+                            <div class="service-icon mb-3"><i class="bi bi-@ServiceIcon(service.Name)"></i></div>
                             <h3 class="h6 mb-1">@service.Name</h3>
                             @if (!string.IsNullOrWhiteSpace(service.Description))
                             {
                                 <p class="text-body-secondary small mb-3">@service.Description</p>
                             }
                             <div class="d-flex justify-content-between align-items-center mt-auto small">
-                                <span class="text-body-secondary"><i class="bi bi-clock me-1"></i>@service.DurationMinutes min</span>
-                                <span class="price-tag">@service.Price.ToString("N2") ₺</span>
+                                <span class="text-body-secondary"><i class="bi bi-clock me-1"></i>@service.DurationMinutes min · <span class="price-tag">@service.Price.ToString("N0") ₺</span></span>
+                                <span class="round-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@* How it works: heading on the left, three navy steps on the right. *@
+<section class="row g-4 align-items-center mb-5">
+    <div class="col-lg-5">
+        <h2 class="h2 mb-0">Good care for every little need</h2>
+        <div class="hand hand-lg">made easy</div>
+        <p class="text-body-secondary mt-2">From sign-up to the vet's notes in three steps. No phone calls, no waiting on hold.</p>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Create a free account</a>
+        }
+    </div>
+    <div class="col-lg-7 d-flex flex-column gap-3">
+        <div class="step-card">
+            <span class="step-card-icon"><i class="bi bi-person-plus"></i></span>
+            <div>
+                <h3 class="h6 text-white mb-1">1. Add your pet</h3>
+                <p class="small mb-0">Create an account and add your pets with their breed, age, weight and a photo.</p>
+            </div>
+        </div>
+        <div class="step-card">
+            <span class="step-card-icon"><i class="bi bi-calendar-week"></i></span>
+            <div>
+                <h3 class="h6 text-white mb-1">2. Pick a time</h3>
+                <p class="small mb-0">Choose a service and a day, then pick one of the vets' free times. The clinic confirms it.</p>
+            </div>
+        </div>
+        <div class="step-card">
+            <span class="step-card-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+            <div>
+                <h3 class="h6 text-white mb-1">3. Visit the vet</h3>
+                <p class="small mb-0">After the visit, the diagnosis and treatment are saved online, next to your pet's vaccines.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Veterinarians on a blue section. *@
+<section id="vets" class="home-band home-band-blue mb-5">
+    <div class="mb-4">
+        <h2 class="h2 text-white mb-0">Meet our veterinarians</h2>
+        <div class="hand hand-lg hand-light">with love</div>
+    </div>
+    @if (Model.Veterinarians.Count == 0)
+    {
+        <p class="text-white-50">No veterinarians yet.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            @foreach (var vet in Model.Veterinarians)
+            {
+                var name = AppointmentService.FullVetName(vet);
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <span class="avatar avatar-lg">@Initials(vet.User?.FullName ?? name)</span>
+                                <div>
+                                    <h3 class="h6 mb-0">@name</h3>
+                                    <div class="small text-body-secondary">@vet.Services.Count services</div>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(vet.Bio))
+                            {
+                                <p class="text-body-secondary small mb-2">@vet.Bio</p>
+                            }
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var specialty in vet.Specialties.OrderBy(s => s.Name))
+                                {
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@specialty.Name</span>
+                                }
                             </div>
                         </div>
                     </div>
@@ -147,94 +223,49 @@
     }
 </section>
 
-<div class="row g-4 mb-4">
-    @* Veterinarians and their specialties. *@
-    <section class="col-lg-8">
-        <h2 class="h4 mb-3">Meet our veterinarians</h2>
-        @if (Model.Veterinarians.Count == 0)
-        {
-            <div class="alert alert-info">No veterinarians yet.</div>
-        }
-        else
-        {
-            <div class="row row-cols-1 row-cols-md-2 g-3">
-                @foreach (var vet in Model.Veterinarians)
+@* Opening hours and contact details, next to the last call to action. *@
+<section id="hours" class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-clock me-2 text-primary"></i>Opening hours</h2>
+                <ul class="list-unstyled mb-0 hours-list">
+                    @foreach (var day in WeekDays.Week)
+                    {
+                        var isToday = day == today;
+                        <li class="d-flex justify-content-between @(isToday ? "is-today" : "")">
+                            <span>@day@(isToday ? " (today)" : "")</span>
+                            @if (!hours.TryGetValue(day, out var h) || h.IsClosed)
+                            {
+                                <span class="text-body-secondary">Closed</span>
+                            }
+                            else
+                            {
+                                <span>@h.OpenTime.ToString("HH:mm") - @h.CloseTime.ToString("HH:mm")</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="cta-band h-100 p-4 p-md-5 d-flex flex-column justify-content-center">
+            <h2 class="h3 text-white mb-0">Ready for your pet's next visit?</h2>
+            <div class="hand hand-lg hand-light mb-3">see you soon</div>
+            <div class="text-white-50 small mb-3">
+                @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Address))
                 {
-                    var name = AppointmentService.FullVetName(vet);
-                    <div class="col">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center gap-3 mb-2">
-                                    <span class="avatar avatar-lg">@Initials(vet.User?.FullName ?? name)</span>
-                                    <div>
-                                        <h3 class="h6 mb-0">@name</h3>
-                                        <div class="small text-body-secondary">@vet.Services.Count services</div>
-                                    </div>
-                                </div>
-                                @if (!string.IsNullOrWhiteSpace(vet.Bio))
-                                {
-                                    <p class="text-body-secondary small mb-2">@vet.Bio</p>
-                                }
-                                <div class="d-flex flex-wrap gap-1">
-                                    @foreach (var specialty in vet.Specialties.OrderBy(s => s.Name))
-                                    {
-                                        <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@specialty.Name</span>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="mb-1"><i class="bi bi-geo-alt me-2"></i>@Model.Clinic.Address</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Phone))
+                {
+                    <div><i class="bi bi-telephone me-2"></i>@Model.Clinic.Phone</div>
                 }
             </div>
-        }
-    </section>
-
-    @* Opening hours and contact details. *@
-    <section class="col-lg-4">
-        <h2 class="h4 mb-3">Opening hours</h2>
-        <div class="card">
-            <ul class="list-group list-group-flush">
-                @foreach (var day in WeekDays.Week)
-                {
-                    var isToday = day == today;
-                    <li class="list-group-item d-flex justify-content-between @(isToday ? "fw-semibold text-primary" : "")">
-                        <span>@day@(isToday ? " (today)" : "")</span>
-                        @if (!hours.TryGetValue(day, out var h) || h.IsClosed)
-                        {
-                            <span class="text-body-secondary">Closed</span>
-                        }
-                        else
-                        {
-                            <span>@h.OpenTime.ToString("HH:mm") - @h.CloseTime.ToString("HH:mm")</span>
-                        }
-                    </li>
-                }
-            </ul>
-            @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Address) || !string.IsNullOrWhiteSpace(Model.Clinic?.Phone))
-            {
-                <div class="card-footer small">
-                    @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Address))
-                    {
-                        <div class="mb-1"><i class="bi bi-geo-alt me-2 text-primary"></i>@Model.Clinic.Address</div>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(Model.Clinic?.Phone))
-                    {
-                        <div><i class="bi bi-telephone me-2 text-primary"></i>@Model.Clinic.Phone</div>
-                    }
-                </div>
-            }
+            <div>
+                <a class="btn btn-light btn-lg" href="@bookUrl">@(User.IsInRole(Roles.Member) ? "Book a Visit" : User.Identity?.IsAuthenticated == true ? "Go to My Start Page" : "Create Account")</a>
+            </div>
         </div>
-    </section>
-</div>
-
-@* Last call to action, only for visitors. *@
-@if (User.Identity?.IsAuthenticated != true)
-{
-    <section class="cta-band p-4 p-md-5 mb-4 d-md-flex align-items-center justify-content-between gap-4">
-        <div>
-            <h2 class="h4 mb-1 text-white">Ready for your pet's next visit?</h2>
-            <p class="mb-md-0 text-white-50">Create a free account and book in under a minute.</p>
-        </div>
-        <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register">Create Account</a>
-    </section>
-}
+    </div>
+</section>

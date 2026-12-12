@@ -898,3 +898,181 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-top: 1px solid var(--vc-border);
   font-size: 0.85rem;
 }
+
+/* ---------- Home page ---------- */
+.home-hero {
+  padding-top: 1.5rem;
+}
+
+.home-title {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.home-stat {
+  font-family: "Raleway", var(--bs-font-sans-serif);
+  color: var(--vc-navy);
+}
+
+.hand-lg {
+  font-size: 2.4rem;
+}
+
+.hand-light {
+  color: #8DB2F8;
+}
+
+/* The photo frame: big rounded corners, with a small card on top */
+.hero-frame {
+  position: relative;
+}
+
+.hero-frame .hero-photo {
+  border-radius: 2rem;
+  height: 460px;
+}
+
+.hero-badge {
+  position: absolute;
+  left: -1rem;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: #FFFFFF;
+  border-radius: 1rem;
+  box-shadow: 0 12px 30px rgba(15, 30, 61, 0.15);
+}
+
+.hero-badge-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vc-blue-600);
+  color: #FFFFFF;
+}
+
+@media (max-width: 991.98px) {
+  .hero-frame .hero-photo {
+    height: 300px;
+  }
+
+  .hero-badge {
+    left: 1rem;
+  }
+}
+
+/* Big rounded sections: navy for services, blue for the vets */
+.home-band {
+  border-radius: 2rem;
+  padding: 3rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .home-band {
+    padding: 3.5rem 3rem;
+  }
+}
+
+.home-band-navy {
+  background-color: var(--vc-navy);
+}
+
+.home-band-blue {
+  background-color: var(--vc-blue-600);
+}
+
+.home-band-blue .hand-light {
+  color: var(--vc-blue-100);
+}
+
+/* Service cards: the middle column sits a little lower on large screens */
+@media (min-width: 992px) {
+  .service-grid > .col:nth-child(3n+2) {
+    margin-top: 1.5rem;
+  }
+}
+
+.hand-light.mb-3 {
+  display: block;
+  width: max-content;
+}
+
+.service-card {
+  border: 0;
+  border-radius: 1.1rem;
+}
+
+.service-icon {
+  width: 3rem;
+  height: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  background-color: var(--vc-blue-50);
+  color: var(--vc-blue-600);
+  font-size: 1.35rem;
+}
+
+.round-arrow {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--vc-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vc-navy);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.service-card:hover .round-arrow {
+  background-color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
+  color: #FFFFFF;
+}
+
+/* "How it works": navy step cards */
+.step-card {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.1rem;
+  background-color: var(--vc-navy);
+  color: #B8C4DB;
+}
+
+.step-card-icon {
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vc-blue-600);
+  color: #FFFFFF;
+  font-size: 1.15rem;
+}
+
+.hours-list li {
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed var(--vc-border);
+}
+
+.hours-list li:last-child {
+  border-bottom: 0;
+}
+
+.hours-list li.is-today {
+  color: var(--vc-blue-600);
+  font-weight: 600;
+}
