@@ -1,0 +1,18 @@
+@model Thumb
+@* A small square (or round) picture: photo, else icon, else initials. *@
+@{
+    var css = "thumb" + (Model.Round ? " thumb-round" : "") + (Model.Small ? " thumb-sm" : "");
+    var initials = string.Concat((Model.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
+}
+@if (Model.PhotoUrl is not null)
+{
+    <img class="@css" src="@Url.Content(Model.PhotoUrl)" asp-append-version="true" alt="" loading="lazy" />
+}
+else if (Model.Icon is not null)
+{
+    <span class="@css"><i class="bi bi-@Model.Icon"></i></span>
+}
+else
+{
+    <span class="@css">@initials</span>
+}

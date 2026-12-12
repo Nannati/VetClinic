@@ -10,8 +10,12 @@
     var petName = Model.Pets.FirstOrDefault(p => p.Value == Model.PetId?.ToString())?.Text;
 }
 
-<h1 class="h3 mb-0">Book an Appointment</h1>
-<div class="hand mb-3">for your best friend</div>
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Book an Appointment</h1>
+        <div class="hand hand-light">for your best friend</div>
+    </div>
+</div>
 
 @if (Model.Pets.Count == 0)
 {

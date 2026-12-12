@@ -3,8 +3,11 @@
     ViewData["Title"] = "Services";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Services</h1>
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Services</h1>
+        <div class="hand hand-light">what we offer</div>
+    </div>
     <a class="btn btn-primary" asp-action="Create">+ New Service</a>
 </div>
 
@@ -31,8 +34,13 @@ else
                     {
                         <tr>
                             <td>
-                                <div class="fw-semibold">@s.Name</div>
-                                <div class="small text-muted">@s.Description</div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <partial name="_Thumb" model="@(new Thumb(Photos.Service(s.Name), ServiceIcons.For(s.Name)))" />
+                                    <div>
+                                        <div class="fw-semibold">@s.Name</div>
+                                        <div class="small text-muted">@s.Description</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="text-end">@s.DurationMinutes min</td>
                             <td class="text-end">@s.Price.ToString("N2") ₺</td>

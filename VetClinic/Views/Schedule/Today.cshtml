@@ -9,12 +9,13 @@
 
 <partial name="_Alerts" />
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<div class="page-head">
     <div>
-        <h1 class="h3 mb-1">@greeting, @Model.FirstName</h1>
-        <p class="text-body-secondary mb-0">@DateTime.Today.ToString("dddd, d MMMM yyyy")</p>
+        <h1 class="page-title">@greeting, @Model.FirstName</h1>
+        <div class="hand hand-light">today's patients</div>
+        <p class="page-sub mb-0">@DateTime.Today.ToString("dddd, d MMMM yyyy")</p>
     </div>
-    <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-calendar-check me-1"></i> Full Schedule</a>
+    <a class="btn btn-outline-light" asp-action="Index"><i class="bi bi-calendar-check me-1"></i> Full Schedule</a>
 </div>
 
 @* Three counts. *@

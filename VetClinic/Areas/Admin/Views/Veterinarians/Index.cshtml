@@ -3,8 +3,11 @@
     ViewData["Title"] = "Veterinarians";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Veterinarians</h1>
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Veterinarians</h1>
+        <div class="hand hand-light">our team</div>
+    </div>
     <a class="btn btn-primary" asp-action="Create">+ New Veterinarian</a>
 </div>
 
@@ -30,12 +33,17 @@ else
                     {
                         <tr>
                             <td>
-                                <div class="fw-semibold">@v.Title @v.User!.FullName</div>
-                                <div class="small text-muted">@v.User.Email</div>
-                                @if (v.Availabilities.Count == 0)
-                                {
-                                    <span class="badge text-bg-warning">No working hours</span>
-                                }
+                                <div class="d-flex align-items-center gap-3">
+                                    <partial name="_Thumb" model="@(new Thumb(Photos.Vet(v.User!.FullName), null, v.User.FullName, Round: true))" />
+                                    <div>
+                                        <div class="fw-semibold">@v.Title @v.User.FullName</div>
+                                        <div class="small text-muted">@v.User.Email</div>
+                                        @if (v.Availabilities.Count == 0)
+                                        {
+                                            <span class="badge text-bg-warning">No working hours</span>
+                                        }
+                                    </div>
+                                </div>
                             </td>
                             <td>@string.Join(", ", v.Specialties.Select(s => s.Name).Order())</td>
                             <td>@string.Join(", ", v.Services.Select(s => s.Name).Order())</td>

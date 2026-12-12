@@ -83,6 +83,7 @@ builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IApiTokenService, ApiTokenService>();
+builder.Services.AddSingleton<SitePhotos>(); // service and vet photos by name
 builder.Services.AddHostedService<AppointmentExpiryService>(); // marks old pending requests as Expired
 
 // Rate limiting: stops scripts from guessing passwords or flooding the API.

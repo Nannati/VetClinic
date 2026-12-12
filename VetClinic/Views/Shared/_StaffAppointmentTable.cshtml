@@ -25,8 +25,21 @@ else
                             <td class="text-nowrap">@a.StartTime.ToString("d MMM yyyy, HH:mm")</td>
                             <td>@a.Pet!.Name <span class="small text-muted">(@a.Pet.Species)</span></td>
                             <td>@a.Pet.Owner?.FullName</td>
-                            <td>@a.ClinicService!.Name</td>
-                            @if (showVet) { <td>@VetClinic.Services.AppointmentService.FullVetName(a.Veterinarian!)</td> }
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <partial name="_Thumb" model="@(new Thumb(Photos.Service(a.ClinicService!.Name), ServiceIcons.For(a.ClinicService.Name), Small: true))" />
+                                    @a.ClinicService.Name
+                                </div>
+                            </td>
+                            @if (showVet)
+                            {
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <partial name="_Thumb" model="@(new Thumb(Photos.Vet(a.Veterinarian!.User?.FullName ?? ""), null, a.Veterinarian.User?.FullName, Round: true, Small: true))" />
+                                        @VetClinic.Services.AppointmentService.FullVetName(a.Veterinarian)
+                                    </div>
+                                </td>
+                            }
                             <td><partial name="_StatusBadge" model="a.Status" /></td>
                             <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@a.Id">Open</a></td>
                         </tr>
