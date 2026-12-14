@@ -36,10 +36,26 @@ Every user only sees their own data. Asking for another user's pet or appointmen
 
 ## Setup
 
-1. Open `VetClinic.slnx` in Visual Studio 2026 and press **F5**.
-2. On the first start, the app creates the database (`VetClinicDb`, SQL Server LocalDB) with migrations and adds sample data.
+**Requirements**
 
-The project needs the **.NET 10 SDK**. `global.json` selects it, because a newer preview SDK on the same computer fails to build the Razor views.
+- **.NET 10 SDK**. `global.json` selects it, because a newer preview SDK on the same computer fails to build the Razor views.
+- **SQL Server LocalDB** (installed with Visual Studio's "ASP.NET and web development" workload). The connection string is in `VetClinic/appsettings.json`.
+
+**With Visual Studio 2026**
+
+1. Open `VetClinic.slnx` and press **F5**.
+
+**From the command line**
+
+```bash
+git clone https://github.com/Nannati/VetClinic.git
+cd VetClinic/VetClinic
+dotnet run
+```
+
+Then open **http://localhost:5099**.
+
+On the first start the app applies the EF Core migrations, which creates the `VetClinicDb` database, and adds the sample data below. No `dotnet ef` command is needed. To start again from a clean database, delete `VetClinicDb` (for example with `sqllocaldb` or SQL Server Object Explorer) and run the app again.
 
 ## Test Accounts
 
@@ -338,13 +354,20 @@ In the browser, the website's login cookie also works, so GET requests can be tr
 {
   "from": "2026-12-01",
   "to": "2026-12-31",
-  "totalAppointments": 1,
-  "totalRevenue": 0.0,
+  "totalAppointments": 2,
+  "totalRevenue": 500.0,
   "services": [
-    { "serviceId": 1, "serviceName": "General Examination", "appointmentCount": 1, "completedCount": 0, "revenue": 0.0 }
+    { "serviceId": 1, "serviceName": "General Examination", "appointmentCount": 1, "completedCount": 0, "revenue": 0.0 },
+    { "serviceId": 2, "serviceName": "Vaccination", "appointmentCount": 1, "completedCount": 1, "revenue": 500.0 }
   ]
 }
 ```
+
+How the report counts:
+
+- `appointmentCount` includes **approved and completed** appointments. Pending, rejected, cancelled and expired ones are left out.
+- `revenue` adds up the price of **completed** appointments only, because only those were actually done.
+- In the example, the general examination is approved but not done yet, so it counts as 1 appointment with 0 revenue.
 
 ## MCP Server
 
