@@ -89,6 +89,23 @@ namespace VetClinic.Services
             if (input.Photo is not null && await vetPhotos.ValidateAsync(input.Photo) is { } photoError)
                 return ServiceResult.Fail(photoError);
 
+            // A service can't be taken away while the vet still has upcoming bookings for it.
+            var removedIds = vet.Services.Select(s => s.Id).Except(input.ServiceIds).ToList();
+            if (removedIds.Count > 0)
+            {
+                var stillBooked = (await UpcomingAppointmentsAsync(id))
+                    .Where(a => removedIds.Contains(a.ClinicServiceId))
+                    .Select(a => a.ClinicServiceId)
+                    .Distinct()
+                    .ToList();
+                if (stillBooked.Count > 0)
+                {
+                    var names = vet.Services.Where(s => stillBooked.Contains(s.Id)).Select(s => s.Name);
+                    return ServiceResult.Fail(
+                        $"{string.Join(", ", names)} can't be removed: there are upcoming appointments for it. Move or cancel them first.");
+                }
+            }
+
             vet.User!.FullName = input.FullName.Trim();
             vet.Title = input.Title;
             vet.Bio = input.Bio;
@@ -183,9 +200,28 @@ namespace VetClinic.Services
             if (availability is null)
                 return ServiceResult.NotFound("Availability not found.");
 
+            // Upcoming bookings inside these hours would be left outside the vet's working time.
+            var booked = (await UpcomingAppointmentsAsync(vetId)).Count(a =>
+                a.StartTime.DayOfWeek == availability.DayOfWeek &&
+                TimeOnly.FromDateTime(a.StartTime) < availability.EndTime &&
+                availability.StartTime < TimeOnly.FromDateTime(a.EndTime));
+            if (booked > 0)
+                return ServiceResult.Fail(
+                    $"There are {booked} upcoming appointment(s) in these hours. Move or cancel them first.");
+
             db.VetAvailabilities.Remove(availability);
             await db.SaveChangesAsync();
             return ServiceResult.Success();
+        }
+
+        // Pending or approved appointments that haven't started yet (the same rule as Cancel).
+        private Task<List<Appointment>> UpcomingAppointmentsAsync(int vetId)
+        {
+            var now = DateTime.Now;
+            return db.Appointments
+                .Where(a => a.VeterinarianId == vetId && a.StartTime > now &&
+                    (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+                .ToListAsync();
         }
 
         // AsSplitQuery: one SQL query per list, instead of one very large joined result.

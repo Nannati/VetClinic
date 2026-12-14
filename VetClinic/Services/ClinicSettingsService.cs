@@ -28,6 +28,11 @@ namespace VetClinic.Services
 
             // Check every day first, so nothing is changed if one of them is wrong.
             var vetHours = await db.VetAvailabilities.ToListAsync();
+            var now = DateTime.Now;
+            var upcoming = await db.Appointments
+                .Where(a => a.StartTime > now &&
+                    (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+                .ToListAsync();
             foreach (var day in days)
             {
                 if (!Enum.IsDefined(day.Day))
@@ -42,6 +47,14 @@ namespace VetClinic.Services
                 if (conflict)
                     return ServiceResult.Fail(
                         $"{day.Day}: a veterinarian works outside these hours. Change their hours first.");
+
+                // Upcoming bookings must still fit inside the new hours.
+                var booked = upcoming.Count(a => a.StartTime.DayOfWeek == day.Day &&
+                    (day.IsClosed || TimeOnly.FromDateTime(a.StartTime) < day.Open ||
+                     TimeOnly.FromDateTime(a.EndTime) > day.Close));
+                if (booked > 0)
+                    return ServiceResult.Fail(
+                        $"{day.Day}: {booked} upcoming appointment(s) would fall outside these hours. Move or cancel them first.");
             }
 
             clinic.Name = name.Trim();
