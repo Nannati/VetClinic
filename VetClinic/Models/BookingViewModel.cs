@@ -27,6 +27,10 @@ namespace VetClinic.Models
 
         // Filled in by the controller for the page.
         public List<SelectListItem> Pets { get; set; } = [];
+        public List<Pet> MyPets { get; set; } = [];   // for the photos on the pet cards
+
+        // Days the clinic is closed, so the day picker can grey them out.
+        public HashSet<DayOfWeek> ClosedDays { get; set; } = [];
         public List<ClinicService> Services { get; set; } = [];
         public ClinicService? SelectedService { get; set; }
 

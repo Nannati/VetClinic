@@ -23,6 +23,8 @@ namespace VetClinic.Areas.Admin.Controllers
             var tomorrow = today.AddDays(1);
             var monthStart = new DateOnly(today.Year, today.Month, 1);
             var now = DateTime.Now;
+            var dateToday = DateOnly.FromDateTime(today);
+            var in30Days = dateToday.AddDays(30);
 
             var model = new DashboardViewModel
             {
@@ -32,7 +34,15 @@ namespace VetClinic.Areas.Admin.Controllers
                 MemberCount = (await userManager.GetUsersInRoleAsync(Roles.Member)).Count,
                 PetCount = await db.Pets.CountAsync(),
                 PendingAppointmentCount = await db.Appointments.CountAsync(a => a.Status == AppointmentStatus.Pending),
-                TodayAppointmentCount = await db.Appointments.CountAsync(a => a.StartTime >= today && a.StartTime < tomorrow),
+                // Same statuses as the "Today at the clinic" list below (cancelled, rejected and expired are left out).
+                TodayAppointmentCount = await db.Appointments.CountAsync(a => a.StartTime >= today && a.StartTime < tomorrow
+                    && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved || a.Status == AppointmentStatus.Completed)),
+                // Distinct: a pet with two vaccines due still counts once.
+                VaccinesDueSoonCount = await db.Vaccinations
+                    .Where(v => v.NextDoseDate >= dateToday && v.NextDoseDate <= in30Days)
+                    .Select(v => v.PetId)
+                    .Distinct()
+                    .CountAsync(),
                 MonthReport = await reports.GetServiceReportAsync(monthStart, monthStart.AddMonths(1).AddDays(-1))
             };
 

@@ -210,10 +210,10 @@ erDiagram
 | | |
 |---|---|
 | **Log in:** login and register pages ![Log in](docs/screenshots/login.jpg) | **Member dashboard:** upcoming visits, pets and the last examination note ![Member dashboard](docs/screenshots/member-dashboard.jpg) |
-| **Booking:** free times of each vet for the chosen service and day ![Booking](docs/screenshots/booking.jpg) | **Pet details** with vaccination records ![Pet details](docs/screenshots/pet-details.jpg) |
-| **Vet schedule:** the vet's own appointments with filters ![Vet schedule](docs/screenshots/vet-schedule.jpg) | **Admin overview** ![Admin overview](docs/screenshots/admin-overview.jpg) |
+| **Booking:** pick the pet, the service and a day (closed days are greyed out), then a free time of a vet ![Booking](docs/screenshots/booking.jpg) | **Pet details** with vaccination records ![Pet details](docs/screenshots/pet-details.jpg) |
+| **Vet schedule:** the vet's own appointments with filters ![Vet schedule](docs/screenshots/vet-schedule.jpg) | **Admin overview:** pending requests, today's visits, this month's revenue and vaccines due soon ![Admin overview](docs/screenshots/admin-overview.jpg) |
 | **Admin appointments:** approve or reject any appointment ![Admin appointments](docs/screenshots/admin-appointments.jpg) | **Edit veterinarian:** profile photo, specialties and services ![Edit veterinarian](docs/screenshots/admin-vet-edit.jpg) |
-| **Access tokens** for the REST API and MCP ![Access tokens](docs/screenshots/access-tokens.jpg) | |
+| **Access tokens** for the REST API and MCP ![Access tokens](docs/screenshots/access-tokens.jpg) | **Veterinarians:** each vet's specialties, services and working hours ![Veterinarians](docs/screenshots/admin-vets.jpg) |
 
 ## REST API
 
@@ -411,7 +411,7 @@ If a rule fails (for example the time is taken, or there is no pet with that nam
 
 | | |
 |---|---|
-| **Read:** the assistant calls `vaccine_schedule` and answers with Pamuk's next vaccine ![MCP read tool](docs/screenshots/mcp-tools.jpg) | **Write:** to book a visit, the assistant calls `list_services`, `my_pets` and `available_times` to find the service, the pet and a free time, then `create_appointment` creates the appointment (Pending) ![MCP write tool](docs/screenshots/mcp-write.jpg) |
+| **Read:** asked *"When is Pamuk's next vaccine?"*, the assistant calls `vaccine_schedule` and answers from the clinic's data ![MCP read tool](docs/screenshots/mcp-tools.jpg) | **Write:** asked in plain language to book a visit, the assistant chooses the tools itself: `list_services`, `my_pets` and `available_times` to find the service, the pet and a free time, then `create_appointment` creates the appointment (Pending) ![MCP write tool](docs/screenshots/mcp-write.jpg) |
 
 ## Security
 

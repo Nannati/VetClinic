@@ -53,11 +53,22 @@
             <section class="mb-4">
                 <h2 class="h6 mb-2"><span class="text-primary">1.</span> Which pet?</h2>
                 <div class="choice-grid">
-                    @foreach (var p in Model.Pets)
+                    @foreach (var p in Model.MyPets)
                     {
-                        <input type="radio" class="btn-check" name="petId" id="pet-@p.Value" value="@p.Value" checked="@(p.Value == Model.PetId?.ToString())" />
-                        <label class="choice-card" for="pet-@p.Value">
-                            <i class="bi bi-heart me-2 text-primary"></i>@p.Text
+                        <input type="radio" class="btn-check" name="petId" id="pet-@p.Id" value="@p.Id" checked="@(p.Id == Model.PetId)" />
+                        <label class="choice-card choice-row" for="pet-@p.Id">
+                            @if (p.PhotoPath is not null)
+                            {
+                                <img class="choice-avatar" src="@Url.Action("Photo", "Pets", new { id = p.Id })" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="choice-avatar" aria-hidden="true">🐾</span>
+                            }
+                            <span>
+                                <span class="fw-semibold d-block">@p.Name</span>
+                                <span class="small text-body-secondary">@p.Species@(p.Breed is null ? "" : $" · {p.Breed}")</span>
+                            </span>
                         </label>
                     }
                 </div>
@@ -71,9 +82,15 @@
                         @foreach (var s in Model.Services)
                         {
                             <input type="radio" class="btn-check" name="serviceId" id="svc-@s.Id" value="@s.Id" checked="@(s.Id == Model.ServiceId)" />
-                            <label class="choice-card" for="svc-@s.Id">
-                                <span class="fw-semibold d-block">@s.Name</span>
-                                <span class="small text-body-secondary">@s.DurationMinutes min · @s.Price.ToString("N2") ₺</span>
+                            <label class="choice-card choice-row" for="svc-@s.Id">
+                                <span class="service-icon choice-icon" aria-hidden="true"><i class="bi bi-@ServiceIcons.For(s.Name)"></i></span>
+                                <span class="min-w-0">
+                                    <span class="fw-semibold d-block">@s.Name</span>
+                                    <span class="small text-body-secondary">
+                                        <i class="bi bi-clock me-1"></i>@s.DurationMinutes min
+                                        <span class="choice-price">@s.Price.ToString("N0") ₺</span>
+                                    </span>
+                                </span>
                             </label>
                         }
                     </div>
@@ -88,9 +105,36 @@
             {
                 <section class="mb-4">
                     <h2 class="h6 mb-2"><span class="text-primary">3.</span> Which day?</h2>
-                    @* A plain input (no asp-for), so the URL stays short: ...&date=2026-12-14 *@
-                    <input type="date" id="Date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control w-auto"
-                           min="@today.ToString("yyyy-MM-dd")" max="@lastDay.ToString("yyyy-MM-dd")" aria-label="Date" />
+                    @* The next two weeks as buttons (plain links, so no JavaScript is needed). Closed days are greyed out. *@
+                    <div class="day-strip" role="list">
+                        @for (var i = 0; i < 14; i++)
+                        {
+                            var d = DateOnly.FromDateTime(today.AddDays(i));
+                            var closed = Model.ClosedDays.Contains(d.DayOfWeek);
+                            var active = d == Model.Date;
+                            var weekday = i == 0 ? "Today" : d.ToString("ddd");
+                            if (closed)
+                            {
+                                <span class="day-chip closed" role="listitem" title="The clinic is closed">
+                                    <span class="day-chip-wd">@weekday</span><span class="day-chip-num">@d.Day</span><span class="day-chip-mon">Closed</span>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="day-chip @(active ? "active" : "")" role="listitem" aria-current="@(active ? "date" : null)"
+                                   href="@Url.Action("Book", new { petId = Model.PetId, serviceId = Model.ServiceId, date = d.ToString("yyyy-MM-dd") })">
+                                    <span class="day-chip-wd">@weekday</span><span class="day-chip-num">@d.Day</span><span class="day-chip-mon">@d.ToString("MMM")</span>
+                                </a>
+                            }
+                        }
+                    </div>
+
+                    @* For later dates. A plain input (no asp-for), so the URL stays short: ...&date=2026-12-14 *@
+                    <div class="d-flex align-items-center gap-2 mt-3">
+                        <label for="Date" class="small text-body-secondary mb-0"><i class="bi bi-calendar3 me-1"></i>Or pick another date</label>
+                        <input type="date" id="Date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto"
+                               min="@today.ToString("yyyy-MM-dd")" max="@lastDay.ToString("yyyy-MM-dd")" />
+                    </div>
                 </section>
             }
 
@@ -118,36 +162,59 @@
                 {
                     <span asp-validation-for="Slot" class="text-danger d-block mb-2"></span>
 
-                    @foreach (var vet in Model.FreeTimes)
+                    @* Vets with free times first, each with their photo and the times split into morning and afternoon. *@
+                    @foreach (var vet in Model.FreeTimes.Where(v => v.Times.Count > 0))
                     {
-                        <div class="card mb-3">
+                        var specialties = vet.Vet?.Specialties.Select(s => s.Name).Order().ToList() ?? [];
+                        var groups = new[]
+                        {
+                            ("Morning", "sunrise", vet.Times.Where(t => t.Hour < 12).ToList()),
+                            ("Afternoon", "sun", vet.Times.Where(t => t.Hour >= 12).ToList())
+                        };
+                        <div class="card vet-times mb-3">
                             <div class="card-body">
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-3 mb-3">
                                     @* The vet's photo, or the initials of the name without the title ("Mehmet Kaya" -> MK). *@
-                                    <partial name="_Thumb" model="new Thumb(vet.Vet is null ? null : Photos.Vet(vet.Vet), null, vet.Vet?.User?.FullName ?? vet.VetName, Round: true, Small: true)" />
-                                    <h3 class="h6 mb-0">@vet.VetName</h3>
-                                </div>
-                                @if (vet.Times.Count == 0)
-                                {
-                                    <p class="text-body-secondary small mb-0">No free times on this day.</p>
-                                }
-                                else
-                                {
-                                    <div class="d-flex flex-wrap gap-2">
-                                        @foreach (var t in vet.Times)
+                                    <partial name="_Thumb" model="new Thumb(vet.Vet is null ? null : Photos.Vet(vet.Vet), null, vet.Vet?.User?.FullName ?? vet.VetName, Round: true)" />
+                                    <div class="flex-grow-1 min-w-0">
+                                        <h3 class="h6 mb-0">@vet.VetName</h3>
+                                        @if (specialties.Count > 0)
                                         {
-                                            var value = $"{vet.VeterinarianId}|{t:HH:mm}";
-                                            var id = $"slot-{vet.VeterinarianId}-{t:HHmm}";
-                                            @* A radio button that looks like a button (Bootstrap "btn-check"). *@
-                                            <input type="radio" class="btn-check" name="Slot" id="@id" value="@value"
-                                                   checked="@(Model.Slot == value)" required data-msg-required="Choose a time."
-                                                   data-summary="@t.ToString("HH:mm") with @vet.VetName" />
-                                            <label class="btn btn-outline-primary time-btn" for="@id">@t.ToString("HH:mm")</label>
+                                            <div class="small text-body-secondary">@string.Join(" · ", specialties)</div>
                                         }
+                                    </div>
+                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis">@vet.Times.Count free</span>
+                                </div>
+
+                                @foreach (var (label, icon, times) in groups.Where(g => g.Item3.Count > 0))
+                                {
+                                    <div class="time-group">
+                                        <div class="time-group-label"><i class="bi bi-@icon me-1"></i>@label</div>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach (var t in times)
+                                            {
+                                                var value = $"{vet.VeterinarianId}|{t:HH:mm}";
+                                                var id = $"slot-{vet.VeterinarianId}-{t:HHmm}";
+                                                @* A radio button that looks like a button (Bootstrap "btn-check"). *@
+                                                <input type="radio" class="btn-check" name="Slot" id="@id" value="@value"
+                                                       checked="@(Model.Slot == value)" required data-msg-required="Choose a time."
+                                                       data-summary="@t.ToString("HH:mm") with @vet.VetName" />
+                                                <label class="btn btn-outline-primary time-btn" for="@id">@t.ToString("HH:mm")</label>
+                                            }
+                                        </div>
                                     </div>
                                 }
                             </div>
                         </div>
+                    }
+
+                    @* Vets who offer the service but are full that day: one short line instead of a big empty card. *@
+                    var fullVets = Model.FreeTimes.Where(v => v.Times.Count == 0).Select(v => v.VetName).ToList();
+                    if (fullVets.Count > 0)
+                    {
+                        <p class="small text-body-secondary mb-3">
+                            <i class="bi bi-calendar-x me-1"></i>No free times this day: @string.Join(", ", fullVets)
+                        </p>
                     }
 
                     <div class="mb-3">

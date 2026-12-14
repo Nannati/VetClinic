@@ -14,6 +14,9 @@ namespace VetClinic.Areas.Admin.Models
         public int PendingAppointmentCount { get; set; }
         public int TodayAppointmentCount { get; set; }
 
+        // Pets with a vaccine dose due in the next 30 days.
+        public int VaccinesDueSoonCount { get; set; }
+
         // Appointments per service this month (the same report as GET /api/reports/services).
         public ServiceReportDto? MonthReport { get; set; }
 

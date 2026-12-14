@@ -5,12 +5,18 @@
     var overviewUrl = Url.Action("Index", "Dashboard", new { area = "Admin" });
     var report = Model.MonthReport;
     var maxCount = report is null || report.Services.Length == 0 ? 1 : report.Services.Max(s => s.AppointmentCount);
-    var cards = new (string Label, int Value, string Icon, string Link)[]
+    // Label, number, hint under it, icon, colour, link (null = not clickable), show the "needs attention" dot.
+    var cards = new (string Label, string Value, string Hint, string Icon, string Color, string? Link, bool Alert)[]
     {
-        ("Pending", Model.PendingAppointmentCount, "hourglass-split", Url.Action("Index", "Appointments", new { area = "Admin", status = AppointmentStatus.Pending })!),
-        ("Today", Model.TodayAppointmentCount, "calendar-event", Url.Action("Index", "Appointments", new { area = "Admin", date = DateTime.Today.ToString("yyyy-MM-dd") })!),
-        ("Members", Model.MemberCount, "people", "#"),
-        ("Pets", Model.PetCount, "heart", "#")
+        ("Pending", Model.PendingAppointmentCount.ToString(), "waiting for approval", "hourglass-split", "amber",
+            Url.Action("Index", "Appointments", new { area = "Admin", status = AppointmentStatus.Pending }), Model.PendingAppointmentCount > 0),
+        ("Today", Model.TodayAppointmentCount.ToString(), "appointments today", "calendar-event", "blue",
+            Url.Action("Index", "Appointments", new { area = "Admin", date = DateTime.Today.ToString("yyyy-MM-dd") }), false),
+        ("Members", Model.MemberCount.ToString(), "registered pet owners", "people", "violet", null, false),
+        ("Pets", Model.PetCount.ToString(), "patients on record", "heart-pulse", "rose", null, false),
+        // Income from completed visits this month (the same report as the bars below).
+        ("Revenue", (report?.TotalRevenue ?? 0).ToString("N0") + " ₺", $"completed visits in {DateTime.Today:MMMM}", "cash-coin", "green", null, false),
+        ("Vaccines due", Model.VaccinesDueSoonCount.ToString(), "pets due in the next 30 days", "shield-plus", "teal", null, Model.VaccinesDueSoonCount > 0)
     };
 }
 
@@ -24,27 +30,35 @@
 </div>
 
 @* Count cards. Pending and Today open the filtered appointment list. *@
-<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 mb-4">
     @foreach (var card in cards)
     {
+        var css = $"kpi-card kpi-{card.Color}{(card.Alert ? " kpi-alert" : "")}";
         <div class="col">
-            @if (card.Link == "#")
+            @if (card.Link is null)
             {
-                <div class="stat-card">
-                    <div class="stat-label"><i class="bi bi-@card.Icon me-1"></i> @card.Label</div>
-                    <div class="stat-value">@card.Value</div>
-                </div>
+                <div class="@css">@{ CardBody(card.Label, card.Value, card.Hint, card.Icon); }</div>
             }
             else
             {
-                <a class="stat-card d-block text-reset text-decoration-none appointment-card" href="@card.Link">
-                    <div class="stat-label"><i class="bi bi-@card.Icon me-1"></i> @card.Label</div>
-                    <div class="stat-value @(card.Label == "Pending" && card.Value > 0 ? "text-warning-emphasis" : "")">@card.Value</div>
-                </a>
+                <a class="@css" href="@card.Link">@{ CardBody(card.Label, card.Value, card.Hint, card.Icon); }</a>
             }
         </div>
     }
 </div>
+
+@{
+    // The inside of a card, shared by the clickable and the plain version.
+    void CardBody(string label, string value, string hint, string icon)
+    {
+        <span class="kpi-icon" aria-hidden="true"><i class="bi bi-@icon"></i></span>
+        <div class="kpi-body">
+            <div class="kpi-label">@label</div>
+            <div class="kpi-value">@value</div>
+            <div class="kpi-hint">@hint</div>
+        </div>
+    }
+}
 
 <div class="row g-4 mb-4">
     @* Appointments per service this month, drawn as bars (LINQ GroupBy in ReportService). *@
@@ -71,10 +85,6 @@
                             </div>
                         </div>
                     }
-                    <p class="small text-body-secondary mb-0 mt-3">
-                        Income from completed visits:
-                        <span class="fw-semibold text-body">@report.TotalRevenue.ToString("N2") ₺</span>
-                    </p>
                 }
             </div>
         </div>

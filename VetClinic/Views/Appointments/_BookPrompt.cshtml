@@ -1,0 +1,55 @@
+@model Appointment?
+@* Shown when the member has nothing upcoming: a call to book, the last visit
+   (with "book again"), and one shortcut per service. Model = the last past visit, or null. *@
+@{
+    var services = ViewData["Services"] as List<ClinicService> ?? [];
+    var last = Model;
+}
+
+<div class="book-prompt">
+    <div class="book-prompt-main">
+        <span class="book-prompt-icon" aria-hidden="true"><i class="bi bi-calendar-heart"></i></span>
+        <div>
+            <h2 class="h5 mb-1">No upcoming visits</h2>
+            <p class="text-body-secondary mb-3">
+                Time for a check-up, a vaccine or a grooming day? Pick a time that suits you. It only takes a minute.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" asp-action="Book"><i class="bi bi-plus-lg me-1"></i>Book an appointment</a>
+                @if (last is not null)
+                {
+                    @* Same pet and service as last time; the member only picks a day and time. *@
+                    <a class="btn btn-outline-primary" asp-action="Book" asp-route-petId="@last.PetId" asp-route-serviceId="@last.ClinicServiceId">
+                        <i class="bi bi-arrow-repeat me-1"></i>Book @last.ClinicService?.Name again
+                    </a>
+                }
+            </div>
+            @if (last is not null)
+            {
+                <p class="small text-body-secondary mt-3 mb-0">
+                    <i class="bi bi-clock-history me-1"></i>Last visit: @last.Pet?.Name · @last.ClinicService?.Name · @last.StartTime.ToString("d MMMM yyyy")
+                </p>
+            }
+        </div>
+    </div>
+
+    @if (services.Count > 0)
+    {
+        <div class="book-prompt-services">
+            <div class="book-prompt-heading">Quick book</div>
+            <div class="quick-services">
+                @foreach (var s in services)
+                {
+                    <a class="quick-service" asp-action="Book" asp-route-serviceId="@s.Id">
+                        <span class="service-icon choice-icon" aria-hidden="true"><i class="bi bi-@ServiceIcons.For(s.Name)"></i></span>
+                        <span class="min-w-0 flex-grow-1">
+                            <span class="fw-semibold d-block text-truncate">@s.Name</span>
+                            <span class="small text-body-secondary">@s.DurationMinutes min · @s.Price.ToString("N0") ₺</span>
+                        </span>
+                        <i class="bi bi-chevron-right text-body-secondary" aria-hidden="true"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

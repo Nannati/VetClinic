@@ -538,6 +538,400 @@ main:has(> .auth-card)::before {
   line-height: 1.2;
 }
 
+/* Admin overview cards: a coloured icon tile, the number and a short hint.
+   Each card sets --kpi (main colour) and --kpi-bg (light tint). */
+.kpi-card {
+  --kpi: var(--vc-blue-600);
+  --kpi-bg: var(--vc-blue-50);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: #FFFFFF;
+  border: 1px solid var(--vc-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 30, 61, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* A soft circle of the card's colour in the corner. */
+.kpi-card::after {
+  content: "";
+  position: absolute;
+  right: -2.2rem;
+  top: -2.2rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  background: var(--kpi-bg);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+a.kpi-card:hover,
+a.kpi-card:focus-visible {
+  color: inherit;
+  transform: translateY(-2px);
+  border-color: var(--kpi);
+  box-shadow: 0 8px 20px rgba(15, 30, 61, 0.08);
+}
+
+.kpi-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.35rem;
+  color: var(--kpi);
+  background: var(--kpi-bg);
+  border-radius: 0.85rem;
+}
+
+.kpi-body {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vc-muted);
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--vc-text);
+}
+
+.kpi-hint {
+  font-size: 0.8rem;
+  color: var(--vc-muted);
+}
+
+/* A small dot next to the label when something needs attention. */
+.kpi-alert .kpi-label::after {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--kpi);
+}
+
+.kpi-blue   { --kpi: #2F6FED; --kpi-bg: #E8F0FE; }
+.kpi-amber  { --kpi: #D97706; --kpi-bg: #FEF3C7; }
+.kpi-violet { --kpi: #7C3AED; --kpi-bg: #EDE9FE; }
+.kpi-rose   { --kpi: #E11D48; --kpi-bg: #FFE4E6; }
+.kpi-green  { --kpi: #059669; --kpi-bg: #D1FAE5; }
+.kpi-teal   { --kpi: #0891B2; --kpi-bg: #CFFAFE; }
+
+/* Booking page: pet and service cards with a picture on the left. */
+.choice-card.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.choice-avatar {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--vc-blue-50);
+}
+
+.choice-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.15rem;
+  border-radius: 0.7rem;
+}
+
+.btn-check:checked + .choice-card .choice-icon {
+  color: #FFFFFF;
+  background-color: var(--vc-blue-600);
+}
+
+.choice-price {
+  margin-left: 0.4rem;
+  font-weight: 600;
+  color: var(--vc-text);
+}
+
+/* My Appointments, nothing upcoming: a call to book plus quick service shortcuts. */
+.book-prompt {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2rem;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--vc-border);
+  border-radius: 1.25rem;
+}
+
+.book-prompt-main {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.book-prompt-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.9rem;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--vc-blue-400), var(--vc-blue-600));
+  border-radius: 1.1rem;
+  box-shadow: 0 10px 24px rgba(47, 111, 237, 0.25);
+}
+
+.book-prompt-heading {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vc-muted);
+}
+
+.quick-services {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.quick-service {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  color: var(--vc-text);
+  text-decoration: none;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid transparent;
+  border-radius: 0.85rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.quick-service:hover {
+  color: var(--vc-text);
+  background: #FFFFFF;
+  border-color: var(--vc-blue-600);
+  transform: translateX(2px);
+}
+
+@media (max-width: 991.98px) {
+  .book-prompt {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+  }
+}
+
+/* Booking page: the next two weeks as day buttons. */
+.day-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.15rem 0.5rem;
+  scrollbar-width: thin;
+}
+
+.day-chip {
+  flex: 0 0 4.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  color: var(--vc-text);
+  text-decoration: none;
+  background: #FFFFFF;
+  border: 1px solid var(--vc-border);
+  border-radius: 0.85rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+a.day-chip:hover {
+  color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
+  transform: translateY(-1px);
+}
+
+.day-chip-wd,
+.day-chip-mon {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--vc-muted);
+}
+
+.day-chip-num {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.day-chip.active {
+  color: #FFFFFF;
+  background: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
+  box-shadow: 0 6px 16px rgba(47, 111, 237, 0.25);
+}
+
+.day-chip.active .day-chip-wd,
+.day-chip.active .day-chip-mon {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.day-chip.closed {
+  opacity: 0.45;
+  background: var(--bs-tertiary-bg);
+  cursor: not-allowed;
+}
+
+/* Booking page: one card per vet with the free times. */
+.vet-times {
+  border: 1px solid var(--vc-border);
+  border-radius: 1rem;
+}
+
+.time-group + .time-group {
+  margin-top: 0.85rem;
+}
+
+.time-group-label {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vc-muted);
+}
+
+/* Admin veterinarian list: a big profile card per vet (photo left, details right). */
+.admin-vet-card {
+  flex-direction: row;
+  overflow: hidden;
+  border: 1px solid var(--vc-border);
+  border-radius: 1.1rem;
+  box-shadow: 0 1px 2px rgba(15, 30, 61, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.admin-vet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 30, 61, 0.08);
+}
+
+.admin-vet-photo {
+  flex: 0 0 38%;
+  max-width: 15rem;
+  min-height: 17rem;
+  background: linear-gradient(135deg, var(--vc-blue-50), var(--vc-blue-100));
+}
+
+.admin-vet-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.admin-vet-initials {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--vc-blue-600);
+}
+
+.admin-vet-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem 1.4rem;
+}
+
+.admin-vet-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vc-blue-600);
+}
+
+.admin-vet-heading {
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vc-muted);
+}
+
+.admin-vet-chip {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--vc-text);
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--vc-border);
+  border-radius: 0.5rem;
+}
+
+.admin-vet-hours strong {
+  color: var(--vc-blue-600);
+  font-weight: 600;
+}
+
+.admin-vet-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--vc-border);
+}
+
+/* On phones the photo goes on top. */
+@media (max-width: 575.98px) {
+  .admin-vet-card {
+    flex-direction: column;
+  }
+
+  .admin-vet-photo {
+    max-width: none;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
 /* Vet timeline: a blue line on the left with the day's appointments */
 .timeline {
   border-left: 2px solid var(--vc-blue-100);

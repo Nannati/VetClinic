@@ -14,12 +14,15 @@ namespace VetClinic.Controllers
     public class AppointmentsController(
         IAppointmentService appointments,
         IPetService pets,
-        ICatalogService catalog) : Controller
+        ICatalogService catalog,
+        IClinicSettingsService clinic) : Controller
     {
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         public async Task<IActionResult> Index()
         {
+            // For the "quick book" shortcuts shown when there is nothing upcoming.
+            ViewData["Services"] = await catalog.GetServicesAsync(onlyActive: true);
             return View(await appointments.GetOwnerAppointmentsAsync(UserId));
         }
 
@@ -108,7 +111,11 @@ namespace VetClinic.Controllers
             model.Pets = myPets
                 .Select(p => new SelectListItem($"{p.Name} ({p.Species})", p.Id.ToString()))
                 .ToList();
+            model.MyPets = myPets;
             model.Services = await catalog.GetServicesAsync(onlyActive: true);
+
+            var clinicInfo = await clinic.GetAsync();
+            model.ClosedDays = clinicInfo?.WorkingHours.Where(h => h.IsClosed).Select(h => h.DayOfWeek).ToHashSet() ?? [];
             model.SelectedService = model.Services.FirstOrDefault(s => s.Id == model.ServiceId);
 
             var petIsMine = myPets.Any(p => p.Id == model.PetId);

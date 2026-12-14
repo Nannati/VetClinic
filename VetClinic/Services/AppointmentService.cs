@@ -31,6 +31,7 @@ namespace VetClinic.Services
             // Vets who offer this service, with their working hours for that weekday only.
             var vets = await db.Veterinarians
                 .Include(v => v.User)
+                .Include(v => v.Specialties)   // shown under the vet's name on the booking page
                 .Include(v => v.Availabilities.Where(a => a.DayOfWeek == date.DayOfWeek))
                 .Where(v => v.Services.Any(s => s.Id == serviceId))
                 .OrderBy(v => v.User!.FullName)
