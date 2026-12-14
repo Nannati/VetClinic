@@ -25,7 +25,7 @@ namespace VetClinic.Mcp
         private const string DateFormat = "yyyy-MM-dd";
         private const string DateTimeFormat = "yyyy-MM-dd HH:mm";
 
-        [McpServerTool(Name = "hizmetler", ReadOnly = true)]
+        [McpServerTool(Name = "list_services", ReadOnly = true)]
         [Description("Lists the clinic's services with their id, duration in minutes and price. Use the id in the other tools.")]
         public async Task<List<ServiceDto>> Services()
         {
@@ -33,7 +33,7 @@ namespace VetClinic.Mcp
             return list.Select(s => s.ToDto()).ToList();
         }
 
-        [McpServerTool(Name = "hayvanlarim", ReadOnly = true)]
+        [McpServerTool(Name = "my_pets", ReadOnly = true)]
         [Description("Lists the logged-in user's own pets.")]
         public async Task<List<PetDto>> MyPets()
         {
@@ -41,53 +41,53 @@ namespace VetClinic.Mcp
             return list.Select(p => p.ToDto()).ToList();
         }
 
-        [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
+        [McpServerTool(Name = "available_times", ReadOnly = true)]
         [Description("Free appointment start times for a service on a date, per veterinarian.")]
         public async Task<AvailabilityDto> FreeTimes(
-            [Description("Service id from the 'hizmetler' tool.")] int hizmetId,
-            [Description("Date as yyyy-MM-dd, e.g. 2026-12-14.")] string tarih)
+            [Description("Service id from the 'list_services' tool.")] int serviceId,
+            [Description("Date as yyyy-MM-dd, e.g. 2026-12-14.")] string date)
         {
-            var date = ParseDate(tarih);
-            var service = await catalog.GetServiceAsync(hizmetId);
+            var day = ParseDate(date);
+            var service = await catalog.GetServiceAsync(serviceId);
             if (service is null || !service.IsActive)
-                throw new McpException($"Service {hizmetId} not found. Call 'hizmetler' to see the services.");
+                throw new McpException($"Service {serviceId} not found. Call 'list_services' to see the services.");
 
-            var free = await appointments.GetFreeTimesAsync(hizmetId, date);
-            return new AvailabilityDto(service.Id, service.Name, service.DurationMinutes, date,
+            var free = await appointments.GetFreeTimesAsync(serviceId, day);
+            return new AvailabilityDto(service.Id, service.Name, service.DurationMinutes, day,
                 free.Select(v => v.ToDto()).ToArray());
         }
 
-        [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
+        [McpServerTool(Name = "vaccine_schedule", ReadOnly = true)]
         [Description("Vaccination schedule of one of the user's pets: past vaccines and next due dates (Overdue, DueSoon, Upcoming).")]
         public async Task<PetVaccinationsDto> VaccinationSchedule(
-            [Description("The pet's name, e.g. Pamuk.")] string hayvanAdi)
+            [Description("The pet's name, e.g. Pamuk.")] string petName)
         {
             var userId = MemberId();
-            var pet = await FindPetAsync(userId, hayvanAdi);
+            var pet = await FindPetAsync(userId, petName);
             var withVaccines = await pets.GetPetWithVaccinationsAsync(userId, pet.Id);
             return withVaccines!.ToVaccinationsDto();
         }
 
-        [McpServerTool(Name = "randevu_olustur", Destructive = false, Idempotent = false)]
+        [McpServerTool(Name = "create_appointment", Destructive = false, Idempotent = false)]
         [Description("Books an appointment for one of the user's pets. It starts as Pending until the clinic approves it. " +
-                     "Call 'uygun_saatler' first to find a free time and the veterinarian id.")]
+                     "Call 'available_times' first to find a free time and the veterinarian id.")]
         public async Task<AppointmentDto> Book(
-            [Description("The pet's name.")] string hayvanAdi,
-            [Description("Service id from 'hizmetler'.")] int hizmetId,
-            [Description("Veterinarian id from 'uygun_saatler'.")] int veterinerId,
-            [Description("Start as yyyy-MM-dd HH:mm, e.g. 2026-12-14 09:30.")] string tarihSaat,
-            [Description("Optional note for the vet, e.g. symptoms.")] string? not = null)
+            [Description("The pet's name.")] string petName,
+            [Description("Service id from 'list_services'.")] int serviceId,
+            [Description("Veterinarian id from 'available_times'.")] int veterinarianId,
+            [Description("Start as yyyy-MM-dd HH:mm, e.g. 2026-12-14 09:30.")] string startTime,
+            [Description("Optional note for the vet, e.g. symptoms.")] string? note = null)
         {
             var userId = MemberId();
-            var pet = await FindPetAsync(userId, hayvanAdi);
+            var pet = await FindPetAsync(userId, petName);
 
-            if (!DateTime.TryParseExact(tarihSaat, DateTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var start))
-                throw new McpException($"'{tarihSaat}' is not a valid time. Use {DateTimeFormat}.");
-            if (not?.Length > 500)
+            if (!DateTime.TryParseExact(startTime, DateTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var start))
+                throw new McpException($"'{startTime}' is not a valid time. Use {DateTimeFormat}.");
+            if (note?.Length > 500)
                 throw new McpException("The note can be at most 500 characters.");
 
             var (result, id) = await appointments.BookAsync(userId,
-                new BookingRequest(pet.Id, veterinerId, hizmetId, start, not));
+                new BookingRequest(pet.Id, veterinarianId, serviceId, start, note));
             if (!result.Succeeded)
                 throw new McpException(result.Error!);
 
@@ -95,14 +95,14 @@ namespace VetClinic.Mcp
             return created!.ToDto();
         }
 
-        [McpServerTool(Name = "randevularim", ReadOnly = true)]
+        [McpServerTool(Name = "my_appointments", ReadOnly = true)]
         [Description("The user's appointments, newest first, with status and the vet's examination note when completed.")]
         public async Task<List<AppointmentDto>> MyAppointments(
-            [Description("Only upcoming appointments (default true).")] bool sadeceGelecek = true)
+            [Description("Only upcoming appointments (default true).")] bool onlyUpcoming = true)
         {
             var list = await appointments.GetOwnerAppointmentsAsync(MemberId());
             IEnumerable<Appointment> query = list;
-            if (sadeceGelecek)
+            if (onlyUpcoming)
                 query = query.Where(a => a.StartTime >= DateTime.Now).OrderBy(a => a.StartTime);
             return query.Select(a => a.ToDto()).ToList();
         }

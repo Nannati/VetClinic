@@ -357,12 +357,12 @@ The MCP server lets an AI assistant work with the clinic for the user. It runs i
 
 | Tool | Parameters | Type | Description |
 |---|---|---|---|
-| `hizmetler` | – | Read | The clinic's services with ids, durations and prices |
-| `hayvanlarim` | – | Read | The user's pets |
-| `uygun_saatler` | `hizmetId`, `tarih` (yyyy-MM-dd) | Read | Free start times of every vet for a service on a day |
-| `asi_takvimi` | `hayvanAdi` | Read | The pet's vaccinations and next due dates |
-| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` (yyyy-MM-dd HH:mm), `not` | **Write** | Books an appointment (starts as Pending) |
-| `randevularim` | `sadeceGelecek` | Read | The user's appointments with status and examination notes |
+| `list_services` | – | Read | The clinic's services with ids, durations and prices |
+| `my_pets` | – | Read | The user's pets |
+| `available_times` | `serviceId`, `date` (yyyy-MM-dd) | Read | Free start times of every vet for a service on a day |
+| `vaccine_schedule` | `petName` | Read | The pet's vaccinations and next due dates |
+| `create_appointment` | `petName`, `serviceId`, `veterinarianId`, `startTime` (yyyy-MM-dd HH:mm), `note` | **Write** | Books an appointment (starts as Pending) |
+| `my_appointments` | `onlyUpcoming` | Read | The user's appointments with status and examination notes |
 
 If a rule fails (for example the time is taken, or there is no pet with that name), the tool returns the same clear message the website shows, and the assistant can try again.
 
@@ -388,7 +388,7 @@ If a rule fails (for example the time is taken, or there is no pet with that nam
 
 | | |
 |---|---|
-| **Read:** the assistant calls `asi_takvimi` and answers with Pamuk's next vaccine ![MCP read tool](docs/screenshots/mcp-tools.jpg) | **Write:** to book a visit, the assistant calls `hizmetler`, `hayvanlarim` and `uygun_saatler` to find the service, the pet and a free time, then `randevu_olustur` creates the appointment (Pending) ![MCP write tool](docs/screenshots/mcp-write.jpg) |
+| **Read:** the assistant calls `vaccine_schedule` and answers with Pamuk's next vaccine ![MCP read tool](docs/screenshots/mcp-tools.jpg) | **Write:** to book a visit, the assistant calls `list_services`, `my_pets` and `available_times` to find the service, the pet and a free time, then `create_appointment` creates the appointment (Pending) ![MCP write tool](docs/screenshots/mcp-write.jpg) |
 
 ## Security
 
