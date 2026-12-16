@@ -17,6 +17,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetClinic</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
@@ -61,9 +62,9 @@
 }
 else
 {
-    @* Visitors: a simple top bar. *@
-    <header>
-        <nav class="navbar navbar-expand-md app-navbar border-bottom">
+    @* Visitors: logo on the left, menu in the middle, buttons on the right. Stays at the top when scrolling. *@
+    <header class="site-header">
+        <nav class="navbar navbar-expand-md app-navbar nav-centered">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
                     <partial name="_Logo" />
@@ -74,13 +75,15 @@ else
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div id="main-nav" class="navbar-collapse collapse">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav nav-center">
                         <li class="nav-item"><a class="nav-link @Active("", "Home")" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#services">Services</a></li>
                         <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#vets">Our Vets</a></li>
                         <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#hours">Hours</a></li>
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <div class="ms-md-auto">
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
             </div>
         </nav>

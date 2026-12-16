@@ -286,6 +286,58 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   background-color: var(--vc-blue-100);
 }
 
+/* Log out button next to the account name: a navy pill (Views/Shared/_LoginPartial.cshtml) */
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--vc-navy);
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.btn-logout:hover,
+.btn-logout:focus-visible {
+  background-color: #1B2D57;
+  color: #FFFFFF;
+}
+
+/* Logo (Views/Shared/_Logo.cshtml): the stethoscope is blue on light backgrounds... */
+.app-logo {
+  --logo-steth: #2F6FED;
+  --logo-steth-hole: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.app-logo .logo-steth {
+  stroke: var(--logo-steth);
+}
+
+.app-logo .logo-steth-disc {
+  fill: var(--logo-steth);
+}
+
+.app-logo .logo-steth-hole {
+  fill: var(--logo-steth-hole);
+}
+
+/* ...and light blue on the navy sidebar and the dark login/register pages */
+.app-sidebar .app-logo,
+body:has(.auth-glass) .app-logo {
+  --logo-steth: #7FA8FF;
+  --logo-steth-hole: #0F1E3D;
+}
+
+/* Bigger puppy above the login/register title */
+.auth-glass-logo .app-logo {
+  width: 64px;
+  height: 64px;
+}
+
 .hero-photo-empty .app-logo {
   width: 120px;
   height: 120px;
@@ -333,6 +385,80 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .app-navbar {
   padding-top: 0.6rem;
   padding-bottom: 0.6rem;
+}
+
+/* Visitor pages: logo left, menu in the middle, buttons right. The bar stays at the top when scrolling. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+/* Links to #services, #vets... stop below the bar instead of under it */
+html:has(.site-header) {
+  scroll-padding-top: 5rem;
+}
+
+.nav-centered {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--vc-border);
+}
+
+/* The current page: a blue line under the link instead of a blue box */
+.app-navbar.nav-centered .nav-link,
+.app-navbar.nav-centered .nav-link:hover,
+.app-navbar.nav-centered .nav-link.active {
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.app-navbar.nav-centered .nav-link.active {
+  color: var(--vc-text);
+  background: linear-gradient(var(--vc-blue-600), var(--vc-blue-600)) left bottom / 100% 2px no-repeat;
+}
+
+/* "Create Account": a navy pill, like the Log out button */
+.nav-centered .btn {
+  border-radius: 999px;
+  padding-left: 1.1rem;
+  padding-right: 1.1rem;
+}
+
+.nav-centered .btn-primary {
+  background-color: var(--vc-navy);
+  border-color: var(--vc-navy);
+}
+
+.nav-centered .btn-primary:hover {
+  background-color: #1B2D57;
+  border-color: #1B2D57;
+}
+
+/* From tablet size up the menu sits exactly in the middle of the bar */
+@media (min-width: 768px) {
+  .nav-centered .container {
+    position: relative;
+  }
+
+  .nav-centered .nav-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 0.5rem;
+  }
+}
+
+/* On phones the menu opens under the logo as a normal list */
+@media (max-width: 767.98px) {
+  .nav-centered .navbar-collapse {
+    padding: 0.5rem 0 0.25rem;
+  }
+
+  .app-navbar.nav-centered .nav-link.active {
+    background: linear-gradient(var(--vc-blue-600), var(--vc-blue-600)) left center / 2px 100% no-repeat;
+    padding-left: 0.9rem !important;
+  }
 }
 
 .app-navbar .navbar-brand {
@@ -383,41 +509,83 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-radius: 0.75rem;
 }
 
-/* Login and register: a card split into a navy side and the form */
-.auth-card {
-  max-width: 1180px;
-  margin: 1.5rem auto 2.5rem;
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 30px rgba(15, 30, 61, 0.08);
-}
+/* ===== Login and register: a "glass" form on a dark clinic background ===== */
 
-.auth-side {
-  background-color: var(--vc-navy);
+/* The whole page turns dark navy with soft blue and teal glows */
+body:has(.auth-glass) {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 600px at 12% 8%, rgba(47, 111, 237, 0.38), transparent 60%),
+    radial-gradient(800px 560px at 88% 92%, rgba(20, 184, 166, 0.26), transparent 60%),
+    linear-gradient(160deg, #0B1730 0%, #0F1E3D 55%, #0A1428 100%) fixed;
   color: #FFFFFF;
-  min-height: 260px;
 }
 
-.auth-side .bi-check-circle-fill {
-  color: var(--vc-blue-100);
+/* Top bar and footer become see-through with light text */
+body:has(.auth-glass) .app-navbar {
+  background: rgba(11, 23, 48, 0.6) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* With a photo: the photo, darkened with navy so the white text stays readable */
-.auth-side-photo {
-  /* Navy over the photo, darker at the bottom where the text is */
-  background-size: cover;
-  background-position: 50% 30%;
-  box-shadow:
-    inset 0 -260px 160px -60px rgba(15, 30, 61, 0.85),
-    inset 0 0 0 2000px rgba(15, 30, 61, 0.45);
+body:has(.auth-glass) .app-navbar .navbar-brand,
+body:has(.auth-glass) .app-navbar .btn-link {
+  color: #FFFFFF !important;
 }
 
-/* Login and register: shapes around the card, like on the home page */
-main:has(> .auth-card) {
+body:has(.auth-glass) .app-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+body:has(.auth-glass) .app-navbar .nav-link:hover,
+body:has(.auth-glass) .app-navbar .nav-link.active {
+  color: #FFFFFF;
+}
+
+body:has(.auth-glass) .app-navbar .nav-link.active {
+  background: linear-gradient(#A9C6FF, #A9C6FF) left bottom / 100% 2px no-repeat !important;
+}
+
+body:has(.auth-glass) .app-navbar .btn {
+  border-radius: 999px;
+  padding-left: 1.1rem;
+  padding-right: 1.1rem;
+}
+
+body:has(.auth-glass) .app-navbar .btn-primary {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--vc-navy);
+}
+
+body:has(.auth-glass) .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+body:has(.auth-glass) .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+body:has(.auth-glass) .footer {
+  background: transparent;
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+body:has(.auth-glass) .footer a {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* The form sits in the middle of the screen, with faint paw shapes around it */
+main:has(> .auth-glass) {
   position: relative;
   isolation: isolate;
+  min-height: calc(100vh - 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-main:has(> .auth-card)::before {
+main:has(> .auth-glass)::before {
   content: "";
   position: absolute;
   inset: -1.5rem 0 0;
@@ -425,12 +593,185 @@ main:has(> .auth-card)::before {
   width: 100vw;
   z-index: -1;
   pointer-events: none;
+  opacity: 0.1;
+  filter: brightness(0) invert(1);
   background:
-    url("../images/decor/dots-blue.svg") left 6% top 6% / 130px no-repeat,
-    url("../images/decor/paw-blue-a.svg") left 9% bottom 18% / 110px no-repeat,
-    url("../images/decor/ring-blue.svg") right 6% top 4% / 170px no-repeat,
-    url("../images/decor/paw-blue-b.svg") right 9% bottom 14% / 120px no-repeat,
-    url("../images/decor/leaf-blue.svg") right 16% top 40% / 80px no-repeat;
+    url("../images/decor/dots-blue.svg") left 6% top 8% / 130px no-repeat,
+    url("../images/decor/paw-blue-a.svg") left 10% bottom 16% / 120px no-repeat,
+    url("../images/decor/ring-blue.svg") right 6% top 4% / 180px no-repeat,
+    url("../images/decor/paw-blue-b.svg") right 10% bottom 12% / 130px no-repeat;
+}
+
+/* The see-through panel */
+.auth-glass {
+  width: 100%;
+  max-width: 460px;
+  padding: 2.5rem 2.25rem;
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+  color: #FFFFFF;
+}
+
+.auth-glass-wide {
+  max-width: 600px;
+}
+
+.auth-glass-top {
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 1.25rem;
+}
+
+.auth-glass a {
+  color: #A9C6FF;
+  font-weight: 500;
+}
+
+.auth-glass-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.auth-glass h1 {
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 0.35rem;
+}
+
+.auth-glass-sub {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 1.75rem;
+}
+
+/* A rounded "pill" field with the icon inside it */
+.glass-field {
+  position: relative;
+}
+
+.glass-field > .bi {
+  position: absolute;
+  left: 1.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.glass-field .form-control {
+  height: auto;
+  padding: 0.85rem 1.25rem 0.85rem 2.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.glass-field .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.glass-field .form-control:focus {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(140, 180, 255, 0.85);
+  box-shadow: 0 0 0 0.25rem rgba(47, 111, 237, 0.3);
+  color: #FFFFFF;
+}
+
+/* jQuery validation marks a wrong field with this class */
+.glass-field .form-control.input-validation-error {
+  border-color: #FF9A9A;
+}
+
+/* Keep the browser's autofill from painting the field white */
+.glass-field .form-control:-webkit-autofill {
+  -webkit-text-fill-color: #FFFFFF;
+  box-shadow: 0 0 0 1000px #22325A inset;
+  caret-color: #FFFFFF;
+}
+
+/* The eye button inside the password field */
+.glass-field .form-control.has-eye {
+  padding-right: 3.2rem;
+}
+
+.glass-eye {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.glass-eye:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.glass-error {
+  display: block;
+  font-size: 0.85rem;
+  color: #FFB3B3;
+  padding: 0.3rem 0 0 1.25rem;
+}
+
+.auth-glass .form-check-input {
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.auth-glass .form-check-input:checked {
+  background-color: var(--vc-blue-600);
+  border-color: var(--vc-blue-600);
+}
+
+.auth-glass .form-check-label {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.92rem;
+}
+
+.auth-glass .alert-danger {
+  background: rgba(220, 53, 69, 0.18);
+  border-color: rgba(255, 120, 120, 0.4);
+  color: #FFD0D0;
+  border-radius: 1rem;
+}
+
+/* The light pill button */
+.btn-glass {
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 999px;
+  border: 0;
+  background: #FFFFFF;
+  color: var(--vc-navy);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.btn-glass:hover,
+.btn-glass:focus {
+  background: #DCE8FD;
+  color: var(--vc-navy);
+}
+
+@media (max-width: 575.98px) {
+  .auth-glass {
+    padding: 2rem 1.25rem;
+    border-radius: 1.25rem;
+  }
 }
 
 .input-group-text {
@@ -1440,8 +1781,11 @@ a.day-chip:hover {
   }
 }
 
-/* The full-width bands are exactly as wide as the screen; hide the few pixels
-   the scrollbar would otherwise add as a sideways scroll. */
+/* The full-width bands are exactly as wide as the screen (100vw counts the scrollbar too),
+   so they stick out a few pixels. Clip that on html AND body: on body alone the window
+   could still be scrolled sideways, shifting the whole page left. "clip" (not "hidden")
+   keeps the sticky top bar working. */
+html,
 body {
   overflow-x: clip;
 }
@@ -1781,32 +2125,6 @@ body {
   color: var(--vc-muted) !important;
 }
 
-/* Bigger login/register card on large screens */
-@media (min-width: 992px) {
-  .auth-card > .row {
-    min-height: 640px;
-  }
-
-  .auth-card .p-md-5 {
-    padding: 3.5rem 4rem !important;
-  }
-
-  /* The form sits in the middle of the taller card */
-  .auth-card .col-lg-6 > .p-md-5 {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .auth-side h2 {
-    font-size: 2.1rem;
-  }
-
-  .auth-side li {
-    font-size: 1.05rem;
-  }
-}
 
 .thumb-lg {
   width: 4.5rem;

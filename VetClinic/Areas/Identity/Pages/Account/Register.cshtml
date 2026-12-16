@@ -4,78 +4,71 @@
     ViewData["Title"] = "Register";
 }
 
-<div class="auth-card card overflow-hidden">
-    <div class="row g-0">
-        <div class="col-lg-6 order-lg-2">
-            <div class="p-4 p-md-5">
-                <h1 class="h3 mb-1">Create your account</h1>
-                <p class="text-body-secondary mb-4">Add your pets and book appointments online. It's free.</p>
+@* A see-through "glass" form on the dark background (styles: .auth-glass in site.css) *@
+<div class="auth-glass auth-glass-wide">
+    <p class="auth-glass-top">
+        Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
+    </p>
 
-                <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+    <div class="auth-glass-logo"><partial name="_Logo" /></div>
+    <h1>Create your account</h1>
+    <p class="auth-glass-sub">Add your pets and book appointments online. It's free.</p>
 
-                    <div class="mb-3">
-                        <label asp-for="Input.FullName" class="form-label"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-person"></i></span>
-                            <input asp-for="Input.FullName" class="form-control" autocomplete="name" placeholder="Ayşe Demir" />
-                        </div>
-                        <span asp-validation-for="Input.FullName" class="text-danger small"></span>
-                    </div>
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="Input.Email" class="form-label"></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
-                            </div>
-                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="Input.PhoneNumber" class="form-label"></label> <span class="small text-body-secondary">(optional)</span>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
-                                <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
-                            </div>
-                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
-                        </div>
-                    </div>
+        <div class="mb-3">
+            <label asp-for="Input.FullName" class="visually-hidden"></label>
+            <div class="glass-field">
+                <i class="bi bi-person"></i>
+                <input asp-for="Input.FullName" class="form-control" autocomplete="name" placeholder="Full name" />
+            </div>
+            <span asp-validation-for="Input.FullName" class="glass-error"></span>
+        </div>
 
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <label asp-for="Input.Password" class="form-label"></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
-                                <button class="btn btn-outline-secondary" type="button" data-toggle-password="#Input_Password" aria-label="Show password">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                            </div>
-                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                        </div>
-                        <div class="col-sm-6 mb-4">
-                            <label asp-for="Input.ConfirmPassword" class="form-label"></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
-                            </div>
-                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Create Account</button>
-                </form>
-
-                <p class="text-center mt-4 mb-0 text-body-secondary">
-                    Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-medium">Log in</a>
-                </p>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Input.Email" class="visually-hidden"></label>
+                <div class="glass-field">
+                    <i class="bi bi-envelope"></i>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="Email" />
+                </div>
+                <span asp-validation-for="Input.Email" class="glass-error"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Input.PhoneNumber" class="visually-hidden"></label>
+                <div class="glass-field">
+                    <i class="bi bi-telephone"></i>
+                    <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" placeholder="Phone (optional)" />
+                </div>
+                <span asp-validation-for="Input.PhoneNumber" class="glass-error"></span>
             </div>
         </div>
-        <div class="col-lg-6 order-lg-1">
-            <partial name="_AuthSide" />
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label asp-for="Input.Password" class="visually-hidden"></label>
+                <div class="glass-field">
+                    <i class="bi bi-lock"></i>
+                    <input asp-for="Input.Password" class="form-control has-eye" autocomplete="new-password" placeholder="Password" />
+                    <button class="glass-eye" type="button" data-toggle-password="#Input_Password" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Password" class="glass-error"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Input.ConfirmPassword" class="visually-hidden"></label>
+                <div class="glass-field">
+                    <i class="bi bi-lock"></i>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm password" />
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="glass-error"></span>
+            </div>
         </div>
-    </div>
+
+        <button type="submit" class="btn btn-glass">Create Account</button>
+    </form>
 </div>
 
 @section Scripts {

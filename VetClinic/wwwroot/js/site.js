@@ -30,4 +30,29 @@ $(function () {
             button.text("Copied");
         });
     });
+
+    // Home page: Services, Our Vets and Hours are sections of the same page, so the
+    // underline in the top bar follows the section you are looking at while you scroll.
+    var sections = $("#services, #vets, #hours");
+    var menuLinks = $(".nav-centered .nav-link");
+    if (sections.length && menuLinks.length) {
+        var markCurrentSection = function () {
+            var line = window.scrollY + 120; // just below the top bar
+            var current = "";               // "" = the top of the page, so "Home"
+            sections.each(function () {
+                if ($(this).offset().top <= line) {
+                    current = this.id;
+                }
+            });
+            // At the very bottom the last section counts, even if it is short.
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                current = sections.last().attr("id");
+            }
+            menuLinks.each(function () {
+                $(this).toggleClass("active", this.hash.replace("#", "") === current);
+            });
+        };
+        $(window).on("scroll", markCurrentSection);
+        markCurrentSection();
+    }
 });

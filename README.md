@@ -209,7 +209,7 @@ erDiagram
 
 | | |
 |---|---|
-| **Log in:** login and register pages ![Log in](docs/screenshots/login.jpg) | **Member dashboard:** upcoming visits, pets and the last examination note ![Member dashboard](docs/screenshots/member-dashboard.jpg) |
+| **Log in:** login and register pages ![Log in](docs/screenshots/login.jpg) | **Member dashboard:** upcoming visits, pets and reminders for vaccines due soon ![Member dashboard](docs/screenshots/member-dashboard.jpg) |
 | **Booking:** pick the pet, the service and a day (closed days are greyed out), then a free time of a vet ![Booking](docs/screenshots/booking.jpg) | **Pet details** with vaccination records ![Pet details](docs/screenshots/pet-details.jpg) |
 | **Vet schedule:** the vet's own appointments with filters ![Vet schedule](docs/screenshots/vet-schedule.jpg) | **Admin overview:** pending requests, today's visits, this month's revenue and vaccines due soon ![Admin overview](docs/screenshots/admin-overview.jpg) |
 | **Admin appointments:** approve or reject any appointment ![Admin appointments](docs/screenshots/admin-appointments.jpg) | **Edit veterinarian:** profile photo, specialties and services ![Edit veterinarian](docs/screenshots/admin-vet-edit.jpg) |

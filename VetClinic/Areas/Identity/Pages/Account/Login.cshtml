@@ -4,54 +4,50 @@
     ViewData["Title"] = "Log in";
 }
 
-<div class="auth-card card overflow-hidden">
-    <div class="row g-0">
-        <div class="col-lg-6">
-            <partial name="_AuthSide" />
-        </div>
-        <div class="col-lg-6">
-            <div class="p-4 p-md-5">
-                <h1 class="h3 mb-1">Welcome back</h1>
-                <p class="text-body-secondary mb-4">Log in to see your pets and appointments.</p>
+@* A see-through "glass" form on the dark background (styles: .auth-glass in site.css) *@
+<div class="auth-glass">
+    <p class="auth-glass-top">
+        New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+    </p>
 
-                <form id="login-form" method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+    <div class="auth-glass-logo"><partial name="_Logo" /></div>
+    <h1>Welcome back</h1>
+    <p class="auth-glass-sub">Log in to see your pets and appointments.</p>
 
-                    <div class="mb-3">
-                        <label asp-for="Input.Email" class="form-label"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                            <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
-                        </div>
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
+    <form id="login-form" method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="Input.Password" class="form-label"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
-                            <button class="btn btn-outline-secondary" type="button" data-toggle-password="#Input_Password" aria-label="Show password">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="form-check mb-4">
-                        <input asp-for="Input.RememberMe" class="form-check-input" />
-                        <label asp-for="Input.RememberMe" class="form-check-label"></label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Log In</button>
-                </form>
-
-                <p class="text-center mt-4 mb-0 text-body-secondary">
-                    New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-medium">Create an account</a>
-                </p>
+        <div class="mb-3">
+            <label asp-for="Input.Email" class="visually-hidden"></label>
+            <div class="glass-field">
+                <i class="bi bi-envelope"></i>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="Email" />
             </div>
+            <span asp-validation-for="Input.Email" class="glass-error"></span>
         </div>
-    </div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Password" class="visually-hidden"></label>
+            <div class="glass-field">
+                <i class="bi bi-lock"></i>
+                <input asp-for="Input.Password" class="form-control has-eye" autocomplete="current-password" placeholder="Password" />
+                <button class="glass-eye" type="button" data-toggle-password="#Input_Password" aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Input.Password" class="glass-error"></span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+            <div class="form-check mb-0">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="small">Back to the clinic</a>
+        </div>
+
+        <button type="submit" class="btn btn-glass">Log In</button>
+    </form>
 </div>
 
 @section Scripts {
