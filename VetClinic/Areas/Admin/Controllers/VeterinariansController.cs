@@ -142,7 +142,7 @@ namespace VetClinic.Areas.Admin.Controllers
         // ---------- Helpers ----------
 
         private static VeterinarianInput ToInput(VetEditViewModel m) =>
-            new(m.FullName, m.Title, m.Bio, m.SpecialtyIds, m.ServiceIds, m.Photo, m.RemovePhoto);
+            new(m.FullName, m.Title, m.Bio, m.SpecialtyIds, m.ServiceIds, m.Photo, m.RemovePhoto, m.NewSpecialties);
 
         // Options for the checkboxes in the form.
         private async Task LoadOptionsAsync()

@@ -25,7 +25,7 @@
 
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
             <div class="form-actions">
-                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Cancel</a>
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-ghost">Cancel</a>
                 <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete</button>
             </div>
         </form>

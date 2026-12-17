@@ -114,7 +114,7 @@
                             <form asp-controller="Appointments" asp-action="Approve" asp-route-id="@a.Id" asp-route-returnUrl="@overviewUrl" method="post">
                                 <button type="submit" class="btn btn-sm btn-success" title="Approve" aria-label="Approve"><i class="bi bi-check-lg"></i></button>
                             </form>
-                            <a class="btn btn-sm btn-outline-danger" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" title="Reject" aria-label="Reject"><i class="bi bi-x-lg"></i></a>
+                            <a class="btn btn-sm btn-soft-danger" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" title="Reject" aria-label="Reject"><i class="bi bi-x-lg"></i></a>
                         </div>
                     }
                 }

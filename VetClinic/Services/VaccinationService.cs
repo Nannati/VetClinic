@@ -64,6 +64,10 @@ namespace VetClinic.Services
             return db.Vaccinations
                 .Include(v => v.Pet)
                 .Where(v => v.Pet!.OwnerId == ownerId && v.NextDoseDate != null && v.NextDoseDate <= limit)
+                // Once a newer dose of the same vaccine is recorded, the old reminder is done.
+                .Where(v => !db.Vaccinations.Any(o => o.PetId == v.PetId
+                                                      && o.VaccineName == v.VaccineName
+                                                      && o.DateGiven > v.DateGiven))
                 .OrderBy(v => v.NextDoseDate)
                 .ToListAsync();
         }

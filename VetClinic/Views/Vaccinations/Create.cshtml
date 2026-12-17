@@ -14,7 +14,7 @@
             <input type="hidden" asp-for="PetId" />
             <partial name="_VaccinationForm" model="Model" />
             <div class="form-actions">
-                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Cancel</a>
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-ghost">Cancel</a>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
             </div>
         </form>

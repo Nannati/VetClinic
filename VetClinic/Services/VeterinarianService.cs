@@ -37,6 +37,9 @@ namespace VetClinic.Services
         public async Task<(ServiceResult Result, int VetId)> CreateAsync(
             string email, string password, VeterinarianInput input)
         {
+            if (NewSpecialtyError(input) is { } specialtyError)
+                return (ServiceResult.Fail(specialtyError), 0);
+
             if (input.ServiceIds.Count == 0)
                 return (ServiceResult.Fail("Select at least one service."), 0);
 
@@ -79,6 +82,9 @@ namespace VetClinic.Services
 
         public async Task<ServiceResult> UpdateAsync(int id, VeterinarianInput input)
         {
+            if (NewSpecialtyError(input) is { } specialtyError)
+                return ServiceResult.Fail(specialtyError);
+
             if (input.ServiceIds.Count == 0)
                 return ServiceResult.Fail("Select at least one service.");
 
@@ -237,8 +243,29 @@ namespace VetClinic.Services
         private async Task SetSpecialtiesAndServicesAsync(Veterinarian vet, VeterinarianInput input)
         {
             vet.Specialties = await db.Specialties.Where(s => input.SpecialtyIds.Contains(s.Id)).ToListAsync();
+
+            // New specialties typed in the form: "Cardiology, Eye care" -> two specialties.
+            // A name that already exists is reused instead of being added twice.
+            var newNames = (input.NewSpecialties ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in newNames)
+            {
+                var specialty = await db.Specialties.FirstOrDefaultAsync(s => s.Name == name)
+                                ?? new Specialty { Name = name };
+                if (!vet.Specialties.Contains(specialty))
+                    vet.Specialties.Add(specialty);
+            }
             vet.Services = await db.ClinicServices.Where(s => input.ServiceIds.Contains(s.Id)).ToListAsync();
         }
+
+        // Each new specialty name must fit in the Name column (100 characters).
+        private static string? NewSpecialtyError(VeterinarianInput input) =>
+            (input.NewSpecialties ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(n => n.Length > 100)
+                ? "A specialty name can be at most 100 characters."
+                : null;
 
         // The common Identity errors get a clearer message.
         private static string Describe(IdentityResult result) =>

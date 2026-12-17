@@ -12,7 +12,7 @@
 
 @if (AppointmentService.CanReject(Model))
 {
-    <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#reject-box">Reject</button>
+    <button class="btn btn-soft-danger" type="button" data-bs-toggle="collapse" data-bs-target="#reject-box"><i class="bi bi-x-lg me-1"></i>Reject</button>
 
     @* Hidden until "Reject" is clicked (Bootstrap collapse). *@
     <div class="collapse mt-3" id="reject-box">

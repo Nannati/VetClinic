@@ -15,7 +15,8 @@ namespace VetClinic.Controllers
         UserManager<ApplicationUser> userManager,
         IPetService pets,
         IAppointmentService appointments,
-        IVaccinationService vaccinations) : Controller
+        IVaccinationService vaccinations,
+        ICatalogService catalog) : Controller
     {
         // Vaccines due within this many days are shown as a reminder.
         private const int VaccineReminderDays = 30;
@@ -35,6 +36,10 @@ namespace VetClinic.Controllers
             var all = await appointments.GetOwnerAppointmentsAsync(UserId);
             var now = DateTime.Now;
 
+            // The vaccination service is found by its name, like the service icons.
+            var vaccinationService = (await catalog.GetServicesAsync(onlyActive: true))
+                .FirstOrDefault(s => s.Name.Contains("vaccin", StringComparison.OrdinalIgnoreCase));
+
             var model = new MemberDashboardViewModel
             {
                 FirstName = user?.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "",
@@ -51,7 +56,14 @@ namespace VetClinic.Controllers
                 LastVisit = all
                     .Where(a => a.Status == AppointmentStatus.Completed)
                     .OrderByDescending(a => a.StartTime)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+
+                VaccinationServiceId = vaccinationService?.Id,
+                BookedVaccinations = all
+                    .Where(a => a.ClinicServiceId == vaccinationService?.Id && a.StartTime >= now
+                                && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+                    .GroupBy(a => a.PetId)
+                    .ToDictionary(g => g.Key, g => g.Min(a => a.StartTime))
             };
 
             return View(model);

@@ -182,6 +182,21 @@ namespace VetClinic.Services
             if (petBusy)
                 return $"{pet.Name} already has an appointment at this time.";
 
+            // One upcoming booking per pet and service: stops the same request being sent
+            // again and again (e.g. three "General Exam" slots in a row) and blocking the vet's day.
+            var sameService = await db.Appointments
+                .Where(a => a.PetId == pet.Id
+                            && a.ClinicServiceId == service.Id
+                            && a.Id != ignoreId
+                            && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+                            && a.EndTime > DateTime.Now)
+                .OrderBy(a => a.StartTime)
+                .Select(a => (DateTime?)a.StartTime)
+                .FirstOrDefaultAsync();
+            if (sameService is not null)
+                return $"{pet.Name} already has a {service.Name} appointment on {sameService:d MMM yyyy, HH:mm}. " +
+                       "Change or cancel that one instead of booking again.";
+
             return null;
         }
 

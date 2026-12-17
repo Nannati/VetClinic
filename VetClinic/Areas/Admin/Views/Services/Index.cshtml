@@ -55,8 +55,10 @@ else
                                 }
                             </td>
                             <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@s.Id">Delete</a>
+                                <div class="row-actions">
+                                    <a class="btn btn-sm btn-soft btn-icon" asp-action="Edit" asp-route-id="@s.Id" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                                    <a class="btn btn-sm btn-soft-danger btn-icon" asp-action="Delete" asp-route-id="@s.Id" title="Delete" aria-label="Delete"><i class="bi bi-trash"></i></a>
+                                </div>
                             </td>
                         </tr>
                     }

@@ -23,6 +23,11 @@ namespace VetClinic.Areas.Admin.Models
         public List<int> SpecialtyIds { get; set; } = [];
         public List<int> ServiceIds { get; set; } = [];
 
+        // Specialties that are not in the list yet, typed by the admin (comma-separated).
+        [StringLength(300, ErrorMessage = "{0} can be at most {1} characters.")]
+        [Display(Name = "New Specialties")]
+        public string? NewSpecialties { get; set; }
+
         [Display(Name = "Profile Photo (optional)")]
         public IFormFile? Photo { get; set; }
 

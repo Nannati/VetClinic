@@ -79,7 +79,7 @@
                                 {
                                     <partial name="_StatusBadge" model="a.Status" />
                                 }
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@a.Id" aria-label="Open"><i class="bi bi-chevron-right"></i></a>
+                                <a class="btn btn-sm btn-soft btn-icon" asp-action="Details" asp-route-id="@a.Id" title="Open" aria-label="Open"><i class="bi bi-chevron-right"></i></a>
                             </div>
                         </div>
                     </div>
@@ -120,7 +120,7 @@
                                 <form asp-action="Approve" asp-route-id="@a.Id" asp-route-returnUrl="@todayUrl" method="post">
                                     <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg me-1"></i>Approve</button>
                                 </form>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Details" asp-route-id="@a.Id">Reject...</a>
+                                <a class="btn btn-sm btn-soft-danger" asp-action="Details" asp-route-id="@a.Id">Reject...</a>
                             </div>
                         </div>
                     </div>

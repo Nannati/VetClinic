@@ -24,7 +24,7 @@
                 <span class="text-muted small align-self-center">You can complete it once the appointment has started.</span>
             }
 
-            <a asp-action="Index" class="btn btn-outline-secondary">Back to My Schedule</a>
+            <a asp-action="Index" class="btn btn-ghost"><i class="bi bi-arrow-left me-1"></i>My Schedule</a>
         </div>
     </div>
 </div>
@@ -32,5 +32,5 @@
 @if (Model.ExaminationNote is not null)
 {
     <partial name="_ExamNote" model="Model.ExaminationNote" />
-    <a class="btn btn-sm btn-outline-primary mt-2" asp-action="EditNote" asp-route-id="@Model.Id">Edit Note</a>
+    <a class="btn btn-sm btn-soft mt-2" asp-action="EditNote" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1"></i>Edit Note</a>
 }

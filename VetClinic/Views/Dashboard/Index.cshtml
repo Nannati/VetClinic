@@ -28,7 +28,19 @@
             <strong>@v.Pet!.Name</strong>'s @v.VaccineName
             @(overdue ? "was due on" : "is due on") @v.NextDoseDate!.Value.ToString("d MMM yyyy").
         </div>
-        <a class="alert-link text-nowrap" asp-controller="Appointments" asp-action="Book" asp-route-PetId="@v.PetId">Book now</a>
+        @if (Model.BookedVaccinations.TryGetValue(v.PetId, out var booked))
+        {
+            @* Already booked: no need to book again, link to the list instead. *@
+            <a class="alert-link text-nowrap" asp-controller="Appointments" asp-action="Index">
+                <i class="bi bi-check2-circle"></i> Booked for @booked.ToString("d MMM, HH:mm")
+            </a>
+        }
+        else
+        {
+            @* Opens the booking page with this pet and the vaccination service already chosen. *@
+            <a class="alert-link text-nowrap" asp-controller="Appointments" asp-action="Book"
+               asp-route-PetId="@v.PetId" asp-route-ServiceId="@Model.VaccinationServiceId">Book a vaccination</a>
+        }
     </div>
 }
 

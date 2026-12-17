@@ -9,5 +9,10 @@ namespace VetClinic.Models
         public List<Vaccination> DueVaccinations { get; set; } = [];
         public Appointment? LastVisit { get; set; }
         public int PendingCount { get; set; }
+
+        // For the vaccine reminders: the clinic's vaccination service (so "Book now" picks it),
+        // and the next vaccination visit already booked for each pet (pet id -> start time).
+        public int? VaccinationServiceId { get; set; }
+        public Dictionary<int, DateTime> BookedVaccinations { get; set; } = [];
     }
 }

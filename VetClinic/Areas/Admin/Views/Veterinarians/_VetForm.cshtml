@@ -60,6 +60,16 @@
                 <label class="form-check-label" for="specialty-@s.Id">@s.Name</label>
             </div>
         }
+        @* Not in the list? Type it here and it is created and given to this vet on save. *@
+        <div class="mt-2">
+            <label asp-for="NewSpecialties" class="form-label small text-muted mb-1">Not in the list? Add new ones</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-plus-lg"></i></span>
+                <input asp-for="NewSpecialties" class="form-control" placeholder="e.g. Cardiology, Eye Care" />
+            </div>
+            <div class="form-text">Separate several with commas. They are saved for this vet and appear in the list.</div>
+            <span asp-validation-for="NewSpecialties" class="text-danger"></span>
+        </div>
     </fieldset>
     <fieldset class="col-sm-6 mb-3">
         <legend class="fs-6">Services Offered</legend>

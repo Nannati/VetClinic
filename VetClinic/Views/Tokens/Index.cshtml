@@ -71,7 +71,7 @@ else
                         <td class="text-end">
                             <form asp-action="Delete" asp-route-id="@token.Id" method="post" class="d-inline"
                                   data-confirm="Delete the token '@token.Name'? Apps using it will stop working.">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                <button type="submit" class="btn btn-sm btn-soft-danger"><i class="bi bi-trash me-1"></i>Delete</button>
                             </form>
                         </td>
                     </tr>
