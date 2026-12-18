@@ -98,12 +98,17 @@ namespace VetClinic.Mcp
         [McpServerTool(Name = "my_appointments", ReadOnly = true)]
         [Description("The user's appointments, newest first, with status and the vet's examination note when completed.")]
         public async Task<List<AppointmentDto>> MyAppointments(
-            [Description("Only upcoming appointments (default true).")] bool onlyUpcoming = true)
+            [Description("Only upcoming active (pending or approved) appointments (default true).")] bool onlyUpcoming = true)
         {
             var list = await appointments.GetOwnerAppointmentsAsync(MemberId());
             IEnumerable<Appointment> query = list;
+            // "Upcoming" = still active (pending or approved) and not started yet,
+            // so cancelled or rejected visits in the future are left out.
             if (onlyUpcoming)
-                query = query.Where(a => a.StartTime >= DateTime.Now).OrderBy(a => a.StartTime);
+                query = query
+                    .Where(a => a.StartTime >= DateTime.Now
+                                && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
+                    .OrderBy(a => a.StartTime);
             return query.Select(a => a.ToDto()).ToList();
         }
 
